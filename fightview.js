@@ -470,7 +470,9 @@ function timelineHtml(F){F=obj(F);
   shown++;
   var detailHtml=detail.indexOf('closed by ')==0?
    'closed by '+playerLink(detail.slice(10)):esc(detail);
-  h+='<tr><td>'+fmtT(at)+'</td><td>'+esc(ev.kind)+'</td><td>'+actorLink(ev.who,partySet)+'</td><td>'+detailHtml+'</td><td class="num">'+(amt?fmtN(amt):'')+'</td></tr>';});
+  if(ev.kind=='ws'&&num(ev.tp)>0)detailHtml+=' <span class="note">(TP '+fmtN(num(ev.tp))+')</span>';
+  var rowCls=ev.kind=='ws'?' class="tl-ws"':ev.kind=='skillchain'?' class="tl-sc"':'';
+  h+='<tr'+rowCls+'><td>'+fmtT(at)+'</td><td>'+esc(ev.kind)+'</td><td>'+actorLink(ev.who,partySet)+'</td><td>'+detailHtml+'</td><td class="num">'+(amt?fmtN(amt):'')+'</td></tr>';});
  if(!shown)h+='<tr><td colspan="5">No timeline events recorded.</td></tr>';
  return h+'</tbody></table>';}
 
