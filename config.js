@@ -1,7 +1,7 @@
-// BattleCoach logs site — the ONE place the receiver address lives.
+// VanaLogs site — the ONE place the receiver address lives.
 // index.html, charts.html and signup.html load this file and read RECEIVER_URL.
 //
-// Standalone BattleCoach receiver (standalone).
+// Standalone VanaLogs receiver.
 //
 // The receiver URL is a public endpoint, not a secret — but never put
 // an upload key or the admin DELETE_KEY in this file or anywhere else

@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>About / Privacy — BattleCoach FFXI Fight Logs (Closed Beta)</title>
-<meta name="description" content="About BattleCoach, the FFLogs-style fight logs for Final Fantasy XI: privacy, log removal within 7 days, and AI transparency. Closed beta.">
+<title>About / Privacy — VanaLogs: Battle logs and coaching for Final Fantasy XI (Closed Beta)</title>
+<meta name="description" content="About VanaLogs — battle logs and coaching for Final Fantasy XI: privacy, log removal within 7 days, and AI transparency. Closed beta.">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0a0d12;color:#dde3ea;font-family:'Segoe UI',Arial,sans-serif}
@@ -33,8 +33,8 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 <body>
 <header class="top"><div class="wrap">
 <div>
-<div class="logo">Battle<span>Coach</span> <span class="beta">CLOSED BETA</span></div>
-<div class="tag">because right now, Mr might be better than you</div>
+<div class="logo">Vana<span>Logs</span> <span class="beta">CLOSED BETA</span></div>
+<div class="tag">Battle logs and coaching for Final Fantasy XI</div>
 </div>
 <nav class="main">
 <a href="index.html">Rankings</a>
@@ -47,15 +47,15 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 <h1>About / Privacy</h1>
 <div class="panel">
 <h2>What this is</h2>
-<p>BattleCoach is a Windower addon for Final Fantasy XI that logs your fights, coaches you live (dispel / silence / stun / hate callouts), and uploads important fights here as FFLogs-style reports: per-second DPS graphs, party damage tables, buff uptime, boss HP% and mechanic timelines, plus Exemplar session summaries.</p>
+<p>VanaLogs is a Windower addon for Final Fantasy XI that logs your fights, coaches you live (dispel / silence / stun / hate callouts), and uploads important fights here as FFLogs-style reports: per-second DPS graphs, party damage tables, buff uptime, boss HP% and mechanic timelines, plus Exemplar session summaries.</p>
 <p><b>Skillchains are separate:</b> personal DPS excludes skillchain damage. Fight reports show Skillchain as its own row ("SC closed" shows who closed each chain, amount x count, without crediting it to them), and personal + Skillchain = Total so the table reconciles. That differs from parsers that credit skillchain damage to the closer. Rankings use personal DPS; older entries without it fall back to total DPS and may include skillchains until the receiver is redeployed/backfilled.</p>
 <p>Categories: Ambuscade, Dynamis Divergence, Geas Fete, High Tier BF, Limbus, Master Trials, Odyssey, Omen, Sortie, Exemplar.</p>
 <h2>Built with AI, tested in game</h2>
-<p>BattleCoach and this site were built by Bruno, an AI assistant, at Darthjohnboy's direction — he doesn't claim to have coded it. Features are tested live in game before they're called done, and the addon code is public on <a href="https://github.com/darthjohnboy/battlecoach" target="_blank" rel="noopener">GitHub</a> for anyone to audit.</p>
+<p>VanaLogs and this site were built by Bruno, an AI assistant, at Darthjohnboy's direction — he doesn't claim to have coded it. Features are tested live in game before they're called done, and the addon code is public on <a href="https://github.com/darthjohnboy/battlecoach" target="_blank" rel="noopener">GitHub</a> for anyone to audit.</p>
 <h2>Privacy</h2>
 <ul>
 <li><b>Public by design:</b> uploaded fights are public for anyone to view, no account or key needed. A log shows everyone in the party/alliance for that fight — character names, jobs, damage/healing numbers, buffs, deaths and timelines — not just the person who uploaded it. Trusts and pets show up too. If you group with someone who has auto-upload on, assume the fight will be posted.</li>
-<li><b>Don't want to be in a posted log?</b> Ask the uploader not to upload it (<code>//coach upload auto off</code> stops their auto-uploads), or don't group for content you know gets uploaded. Honestly, there is no switch that hides you from someone else's log — the addon records the whole party, and only the uploader controls whether it goes up. You can also ask Darthjohnboy to <b>obscure</b> your character name: it then shows as a consistent Player-XXXX alias everywhere on this site and its data, including logs you uploaded yourself. Obscuring masks the name only — jobs and numbers still show, and the obscure list itself is never public.</li>
+<li><b>Don't want to be in a posted log?</b> Ask the uploader not to upload it (<code>//coach upload auto off</code> — <code>//vana</code> works as an alias for <code>//coach</code> — stops their auto-uploads), or don't group for content you know gets uploaded. Honestly, there is no switch that hides you from someone else's log — the addon records the whole party, and only the uploader controls whether it goes up. You can also ask Darthjohnboy to <b>obscure</b> your character name: it then shows as a consistent Player-XXXX alias everywhere on this site and its data, including logs you uploaded yourself. Obscuring masks the name only — jobs and numbers still show, and the obscure list itself is never public.</li>
 <li><b>Beta signup:</b> the <a href="signup.html">signup form</a> collects your character name, server, and an optional contact, plus your agreement that uploaded logs are public and show the whole party. That's used only to review your request, issue an upload key to the right character, and contact you about the request if you left a contact. Your contact is never shown publicly. One request/key per character — a duplicate character (one that already has a key or a pending request) is rejected.</li>
 <li><b>Signup retention:</b> your signup details are kept while your request is pending or approved and waiting for you to reveal your key. Pending requests expire after 30 days, and an approved key that hasn't been revealed expires after 14 days; rejected and expired requests are deleted. Want your signup details deleted sooner? Ask Darthjohnboy — handled within 7 days, same as log removal below.</li>
 <li><b>Upload keys</b> are per-character and issued through an approved beta signup — there's no instant key when you submit the form. Darthjohnboy reviews each request and can reject it. When you submit, you're shown a one-time retrieval code once — save it. Once approved, come back with your character name and that code to reveal your upload key, also shown once, so save it into your config right away. Upload keys only authorize uploading logs — they cannot delete anything. Deleting requires the separate admin DELETE_KEY, held only by Darthjohnboy and Stoutheart. Keys are checked server-side and never shown publicly.</li>
@@ -67,7 +67,7 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 <p class="note">Fan-made tool. Not affiliated with Square Enix. FINAL FANTASY XI is a trademark of Square Enix Holdings Co., Ltd.</p>
 </div>
 </main>
-<footer>BattleCoach closed beta · <a href="index.html">Rankings</a> · <a href="charts.html">Full charts / compare</a> · because right now, Mr might be better than you<br>
+<footer>VanaLogs closed beta · <a href="index.html">Rankings</a> · <a href="charts.html">Full charts / compare</a> · Battle logs and coaching for Final Fantasy XI<br>
 <span class="note">Uploaded logs are public and show the whole party (names, jobs, damage). Want one involving you removed? Ask Darthjohnboy — delete admins Darthjohnboy + Stoutheart handle requests within 7 days.</span></footer>
 </body>
 </html>

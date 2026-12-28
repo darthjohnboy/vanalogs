@@ -3,7 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BattleCoach Charts — FFXI Fight Logs</title>
+<meta name="description" content="VanaLogs charts — battle logs and coaching for Final Fantasy XI: uploaded-fight graphs, compare and party parse.">
+<title>VanaLogs Charts — Battle logs and coaching for Final Fantasy XI</title>
 <style>
 body{margin:0;background:#0a0a0a;color:#ddd;font-family:'Segoe UI',Arial,sans-serif}
 .charts-wrap{max-width:1280px;margin:auto;padding:16px 20px}
@@ -53,15 +54,15 @@ a{color:#7ec8f7}
 </head>
 <body>
 <div class="charts-wrap">
-<p><a href="index.html">&larr; BattleCoach Logs</a> · <a href="signup.html">Sign up</a> · <a href="about.html">About / Privacy</a></p>
+<p><a href="index.html">&larr; VanaLogs</a> · <a href="signup.html">Sign up</a> · <a href="about.html">About / Privacy</a></p>
 <header class="charts-head">
-<h1 id="title">BattleCoach Charts</h1>
+<h1 id="title">VanaLogs Charts</h1>
 <div class="sub" id="subtitle">FFLogs-style party parse — pick an uploaded fight or drop a fight.json</div>
 </header>
 
 <div class="drop" id="uploaded">
 <h3 style="margin-top:0">Uploaded fights</h3>
-<p class="note">Auto-uploaded important boss/arena fights (45s+) from BattleCoach (EP/trash stays local unless <code>//coach upload</code> forces it; tag with <code>//coach category &lt;name&gt;</code>; HTMB/Ambuscade difficulty auto-detects on entry from the game's "Current difficulty level" line; <code>//coach diff ve|e|n|d|vd</code> overrides manually).
+<p class="note">Auto-uploaded important boss/arena fights (45s+) from VanaLogs (EP/trash stays local unless <code>//coach upload</code> forces it; tag with <code>//coach category &lt;name&gt;</code>; HTMB/Ambuscade difficulty auto-detects on entry from the game's "Current difficulty level" line; <code>//coach diff ve|e|n|d|vd</code> overrides manually; <code>//vana</code> works as an alias for <code>//coach</code>).
 Uploaded logs are public and show the whole party (names, jobs, damage/healing), not just the uploader; there is no switch that hides you from someone else's log. Want a log involving you removed? Ask Darthjohnboy — delete admins Darthjohnboy + Stoutheart can delete any log and handle requests within 7 days. Full note: <a href="about.html">About / Privacy</a>.
 Pick one to view, or Compare against the fight currently shown. Delete is admin key-gated: only Darthjohnboy and Stoutheart can delete, and they can delete any log.
 Delete asks for the admin DELETE_KEY &mdash; not your per-character upload key, which cannot delete logs. Tick &ldquo;Remember admin delete key (DELETE_KEY)&rdquo; to keep it in this browser (localStorage) so you are not prompted every visit &mdash; only do this on your own computer. Untick it or use Clear to remove it.</p>
@@ -93,7 +94,7 @@ Delete asks for the admin DELETE_KEY &mdash; not your per-character upload key, 
 <details><summary>Paste JSON instead</summary>
 <textarea id="paste" placeholder='{"version":1,"target":"...","duration":...,"party":[...]}'></textarea>
 <p><button id="pastebtn">Render pasted JSON</button></p></details>
-<p class="note">Manual drops render in your browser only. Auto-uploaded fights above come from the BattleCoach receiver.</p>
+<p class="note">Manual drops render in your browser only. Auto-uploaded fights above come from the VanaLogs receiver.</p>
 <p class="err" id="err"></p>
 </div>
 
@@ -123,7 +124,7 @@ Or compare against the best (fastest) uploaded kill of the same target + categor
 <input type="file" id="cmpfile" accept=".json,application/json">
 <div id="cmpout"></div></div>
 </div>
-<footer class="note"><p><a href="index.html">BattleCoach Logs</a> · <a href="signup.html">Sign up</a> · <a href="about.html">About / Privacy</a> · because right now, Mr might be better than you · Graph = 10s rolling DPS. Click legend names to toggle lines.</p></footer>
+<footer class="note"><p><a href="index.html">VanaLogs</a> · <a href="signup.html">Sign up</a> · <a href="about.html">About / Privacy</a> · Battle logs and coaching for Final Fantasy XI · Graph = 10s rolling DPS. Click legend names to toggle lines.</p></footer>
 </div>
 
 <script src="config.js"></script>
@@ -237,7 +238,7 @@ function render(){
  }else sub+='Entire Fight '+fmtT(F.duration);
  var _tot=scTotalOf(F);arr(F.party).forEach(function(p){_tot+=num(obj(p).dealt);});
  sub+=' · normalized total '+fmtN(_tot/Math.max(1,num(F.duration)||1))+' DPS';
- document.getElementById('subtitle').textContent=sub+' · BattleCoach party parse';
+ document.getElementById('subtitle').textContent=sub+' · VanaLogs party parse';
  var units={dealt:'DPS',taken:'Taken/s',healed:'HPS'};
  document.getElementById('graphwrap').style.display=(cur=='deaths'||cur=='buffs'||cur=='ws'||cur=='parse'||cur=='timeline')?'none':'';
  var bk=document.getElementById('bestkill');
@@ -283,7 +284,7 @@ function load(obj,meta){curMeta=meta||null;
  var dl=document.getElementById('deeplinkrow');
  if(dl)dl.innerHTML=(meta&&meta.id)?
   copyBtn({fight:String(meta.id),player:routePlayer||undefined},'fight'):'';
- if(!obj||!Array.isArray(obj.party))throw new Error('Not a BattleCoach fight.json (no party array).');
+ if(!obj||!Array.isArray(obj.party))throw new Error('Not a VanaLogs fight.json (no party array).');
  normalizeSc(obj);F=obj;shown={};CMP=null;document.getElementById('cmpout').innerHTML='';document.getElementById('err').textContent='';render();
 }
 function loadText(t){try{load(JSON.parse(t));}catch(e){document.getElementById('err').textContent=e.message;}}
@@ -334,7 +335,7 @@ document.getElementById('sample').onclick=function(){
 };
 function compareWith(o){
  normalizeSc(o);try{
-  if(!o||!Array.isArray(o.party))throw new Error('Not a BattleCoach fight.json (no party array).');
+  if(!o||!Array.isArray(o.party))throw new Error('Not a VanaLogs fight.json (no party array).');
   var oDur=Math.min(86400,Math.max(1,num(o.duration)||1));
   var fDur=Math.min(86400,Math.max(1,num(obj(F).duration)||1));
   var tb=[];for(var s=0;s<oDur;s++){var v=0;
@@ -360,7 +361,7 @@ document.getElementById('cmpfile').onchange=function(){
  file.text().then(function(t){compareWith(JSON.parse(t));});
 };
 
-/* Uploaded fights: BattleCoach Apps Script receiver (RECEIVER_URL
+/* Uploaded fights: VanaLogs Apps Script receiver (RECEIVER_URL
    in config.js). No CORS headers there, so JSONP (script tag +
    callback). Cold starts are slow: 40s timeout. */
 var API_URL=RECEIVER_URL;
@@ -565,7 +566,7 @@ function loadFightList(){
  st.textContent='Loading uploaded fights…';
  jsonp({fights:'1'}).then(function(data){
   if(!data||!Array.isArray(data.fights)){
-   st.textContent='Receiver answered without a fight list - the updated Apps Script (BattleCoach fights) may not be deployed yet. Manual drop below still works.';
+   st.textContent='Receiver answered without a fight list - the updated Apps Script (VanaLogs fights) may not be deployed yet. Manual drop below still works.';
    return;
   }
   if(!data.fights.length){

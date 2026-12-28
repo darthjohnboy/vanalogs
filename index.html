@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BattleCoach — FFXI Fight Logs (Closed Beta)</title>
-<meta name="description" content="FFLogs-style fight logs for Final Fantasy XI: rankings, character pages and fight reports from the BattleCoach Windower addon. Closed beta.">
+<title>VanaLogs — Battle logs and coaching for Final Fantasy XI (Closed Beta)</title>
+<meta name="description" content="VanaLogs: battle logs and coaching for Final Fantasy XI. Rankings, character pages and fight reports from the VanaLogs Windower addon. Closed beta.">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0a0d12;color:#dde3ea;font-family:'Segoe UI',Arial,sans-serif}
@@ -81,8 +81,8 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 <body>
 <header class="top"><div class="wrap">
 <div>
-<div class="logo">Battle<span>Coach</span> <span class="beta">CLOSED BETA</span></div>
-<div class="tag">because right now, Mr might be better than you</div>
+<div class="logo">Vana<span>Logs</span> <span class="beta">CLOSED BETA</span></div>
+<div class="tag">Battle logs and coaching for Final Fantasy XI</div>
 </div>
 <nav class="main" id="nav">
 <button data-view="rankings" class="on">Rankings</button>
@@ -98,7 +98,7 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 
 <section class="view on" id="view-rankings">
 <h1>Rankings</h1>
-<p class="sub">Uploaded BattleCoach fights, ranked within each target + category by personal DPS - skillchains excluded (Other/Exemplar excluded from the DPS board). Public viewing, invite-only uploading while in closed beta.</p>
+<p class="sub">Uploaded VanaLogs fights, ranked within each target + category by personal DPS - skillchains excluded (Other/Exemplar excluded from the DPS board). Public viewing, invite-only uploading while in closed beta.</p>
 <div class="panel filters">
 <label>Server<select id="fServer"></select></label>
 <label>Content<select id="fCategory"></select></label>
@@ -149,9 +149,9 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 <p class="sub">Uploading is invite-only for now: keys are issued manually so the log list stays clean while we shake out bugs. Viewing is public.</p>
 <div class="steps">
 <div class="step"><div class="n">1</div><h3>Request an upload key</h3><p class="note">Sign up on the <a href="signup.html">signup page</a>: submit your character + server, save the one-time retrieval code it shows you, and check back there once Darthjohnboy approves you to reveal your upload key (approval is still manual during beta). Prefer to ask by hand? Fill in the form below, copy the request text, and send it to Darthjohnboy in game / Discord / FFXIAH instead.</p></div>
-<div class="step"><div class="n">2</div><h3>Download &amp; install the addon</h3><p class="note">Grab BattleCoach from <a href="https://github.com/darthjohnboy/battlecoach" target="_blank" rel="noopener">GitHub</a> and put it in <code>Windower/addons/battlecoach/</code> — the addon files go directly in that folder, not nested in a second <code>battlecoach/</code> folder inside it. After this first install the addon auto-updates, and the upload helper updates itself too (set <code>"helper_auto_update": false</code> in your config to opt out; helpers older than 1.12.0 need that first step done by hand).</p></div>
+<div class="step"><div class="n">2</div><h3>Download &amp; install the addon</h3><p class="note">Grab VanaLogs from <a href="https://github.com/darthjohnboy/battlecoach" target="_blank" rel="noopener">GitHub</a> and put it in <code>Windower/addons/battlecoach/</code> (the folder keeps its legacy <code>battlecoach</code> name for compatibility — don't rename it) — the addon files go directly in that folder, not nested in a second <code>battlecoach/</code> folder inside it. After this first install the addon auto-updates, and the upload helper updates itself too (set <code>"helper_auto_update": false</code> in your config to opt out; helpers older than 1.12.0 need that first step done by hand).</p></div>
 <div class="step"><div class="n">3</div><h3>Drop in your config</h3><p class="note">Download the config template below, replace <code>PASTE-YOUR-KEY-HERE</code> in the <code>keys</code> map (under your character name) with the upload key you were issued, make sure <code>player</code> is your exact character name, and save it as <code>Windower/addons/battlecoach/data/upload_config.json</code>. Your upload key is not a delete key and cannot delete logs — never share it.</p></div>
-<div class="step"><div class="n">4</div><h3>Load it &amp; play</h3><p class="note">In game: <code>//lua load battlecoach</code>, then <code>//coach upload auto on</code> once (fresh installs default auto-upload off until your key is in). Boss/arena fights (45s+) and Exemplar sessions then auto-upload; EP trash stays local. <code>//coach upload</code> forces any fight, <code>//coach upload auto off</code> stops auto-uploads, <code>//coach category &lt;name&gt;</code> tags content, <code>//coach diff ve|e|n|d|vd</code> tags HTMB/Ambuscade difficulty manually - normally auto-detected on entry from the game's "Current difficulty level" line and announced in chat; manual tag sticks until <code>//coach diff off</code>, and untagged fights prompt once.</p></div>
+<div class="step"><div class="n">4</div><h3>Load it &amp; play</h3><p class="note">In game: <code>//lua load battlecoach</code>, then <code>//coach upload auto on</code> once (<code>//vana</code> works as an alias for <code>//coach</code> everywhere below) (fresh installs default auto-upload off until your key is in). Boss/arena fights (45s+) and Exemplar sessions then auto-upload; EP trash stays local. <code>//coach upload</code> forces any fight, <code>//coach upload auto off</code> stops auto-uploads, <code>//coach category &lt;name&gt;</code> tags content, <code>//coach diff ve|e|n|d|vd</code> tags HTMB/Ambuscade difficulty manually - normally auto-detected on entry from the game's "Current difficulty level" line and announced in chat; manual tag sticks until <code>//coach diff off</code>, and untagged fights prompt once.</p></div>
 <div class="step"><div class="n">5</div><h3>Check the site</h3><p class="note">Viewing is public — no account or key needed. After a fight, open Rankings here, hit Refresh, and search your character or the target. Rankings are grouped by target + category; Other/Exemplar don't appear on the DPS board.</p></div>
 </div>
 <div class="panel">
@@ -183,7 +183,7 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 
 
 </main>
-<footer>BattleCoach closed beta · <a href="charts.html">Full charts / compare</a> · <a href="about.html">About / Privacy</a> · because right now, Mr might be better than you<br>
+<footer>VanaLogs closed beta · <a href="charts.html">Full charts / compare</a> · <a href="about.html">About / Privacy</a> · Battle logs and coaching for Final Fantasy XI<br>
 <span class="note">Uploaded logs are public and show the whole party (names, jobs, damage). Want one involving you removed? Ask Darthjohnboy — delete admins Darthjohnboy + Stoutheart handle requests within 7 days. See <a href="about.html">About / Privacy</a>.</span></footer>
 
 <script src="config.js"></script>
@@ -577,7 +577,7 @@ function bestKillMeta(){
 function compareWith(o){
  normalizeSc(o);var F=obj(curFight),out=document.getElementById('cmpout');
  try{
-  if(!o||!Array.isArray(o.party))throw new Error('Not a BattleCoach fight.json (no party array).');
+  if(!o||!Array.isArray(o.party))throw new Error('Not a VanaLogs fight.json (no party array).');
   var oDur=Math.min(86400,Math.max(1,num(o.duration)||1));
   var fDur=Math.min(86400,Math.max(1,num(F.duration)||1));
   var tb=[];for(var s=0;s<oDur;s++){var v=0;
@@ -744,7 +744,7 @@ var bServer=document.getElementById('bServer');
 bServer.innerHTML=SERVERS.map(function(s){return '<option>'+esc(s)+'</option>';}).join('');
 function requestText(){
  var name=document.getElementById('bName').value.trim()||'(character)';
- return 'BattleCoach closed beta key request\nCharacter: '+name+
+ return 'VanaLogs closed beta key request\nCharacter: '+name+
   '\nServer: '+bServer.value+
   '\nMain job(s): '+(document.getElementById('bJobs').value.trim()||'-')+
   '\nContact: '+(document.getElementById('bContact').value.trim()||'-');}

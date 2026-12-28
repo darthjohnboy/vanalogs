@@ -1,10 +1,16 @@
-# BattleCoach logs — standalone site
+# VanaLogs — standalone site
 
-The public BattleCoach fight-log site: rankings board, full
+Battle logs and coaching for Final Fantasy XI.
+
+The public VanaLogs fight-log site: rankings board, full
 charts/compare, beta signup, and the About/Privacy page. Static
 files only — no build step, no framework, nothing to pay for. It
-talks to the BattleCoach Apps Script receiver
-(JSONP, because Apps Script sends no CORS headers).
+talks to the VanaLogs Apps Script receiver
+(JSONP, because Apps Script sends no CORS headers). The addon
+folder and load command keep their legacy `battlecoach` name
+(`Windower/addons/battlecoach/`, `//lua load battlecoach`) for
+compatibility; in-game commands are `//coach …`, with `//vana …`
+as an alias.
 
 **Files**
 
@@ -25,7 +31,7 @@ a domain root or under any repo subpath.
 ## Deploy (Darthjohnboy)
 
 1. **Set the receiver.** In `config.js`, replace the
-   `RECEIVER-NOT-SET` placeholder with the BattleCoach receiver's Apps
+   `RECEIVER-NOT-SET` placeholder with the VanaLogs receiver's Apps
    Script web-app URL (ends in `/exec`). That's the only edit — the
    pages read it from there, and the Join Beta / signup-reveal
    config downloads fill their `url` from it too. Until it's set,
@@ -42,7 +48,7 @@ a domain root or under any repo subpath.
    ```sh
    git init
    git add index.html charts.html signup.html about.html config.js fightview.js README.md
-   git commit -m "BattleCoach logs site"
+   git commit -m "VanaLogs site"
    git branch -M main
    git remote add origin https://github.com/darthjohnboy/battlecoach-logs.git
    git push -u origin main
@@ -65,7 +71,7 @@ addon commits.
 ## Player config format (Join Beta / signup reveal download)
 
 The config the board generates — and the one an approved signup
-downloads when revealing their key — is BattleCoach's own format —
+downloads when revealing their key — is the VanaLogs format —
 a `keys` map, one entry per character (add entries if you multibox):
 
 ```json
@@ -79,7 +85,8 @@ a `keys` map, one entry per character (add entries if you multibox):
 }
 ```
 
-Saved as `Windower/addons/battlecoach/data/upload_config.json`, with
+Saved as `Windower/addons/battlecoach/data/upload_config.json`
+(legacy folder name kept for compatibility), with
 the placeholder replaced by the upload key revealed after an
 approved signup (shown once — save it then). Upload keys
 only authorize uploading — they cannot delete logs. Deleting needs

@@ -1,4 +1,4 @@
-/* BattleCoach logs — shared fight-view/render code for
+/* VanaLogs — shared fight-view/render code for
    index.html and charts.html. Loaded after config.js, before
    each page's inline script. Page-specific globals the code
    here reads at call time: COLORS, API_URL (delete modal
@@ -188,7 +188,7 @@ function parseHtml(F){
  F=obj(F);
  var party=arr(F.party).filter(function(p){return obj(p).parse;});
  if(obj(F.features).parse===false)
-  return '<p class="note">Parse stats off for this fight (//coach feature parse on).</p>';
+  return '<p class="note">Parse stats off for this fight (//coach feature parse on; //vana works as an alias for //coach).</p>';
  if(!party.length)
   return '<p class="note">No parse data (older fight, before v1.10).</p>';
  party=party.slice().sort(function(a,b){return num(obj(b).dealt)-num(obj(a).dealt);});
@@ -439,7 +439,7 @@ function idleGaps(F,p){F=obj(F);p=obj(p);
 function timelineHtml(F){F=obj(F);
  var dur=Math.min(86400,Math.max(1,num(F.duration)||1));
  var h='<h3>Phases</h3>';
- if(!arr(F.phases).length)h+='<p class="note">No phase markers. In game: //coach phase Aminon 75% at each phase change.</p>';
+ if(!arr(F.phases).length)h+='<p class="note">No phase markers. In game: //coach phase Aminon 75% at each phase change (//vana works as an alias for //coach).</p>';
  else{h+='<table><thead><tr><th>At</th><th>Phase</th><th>Phase DPS (to next)</th></tr></thead><tbody>';
   arr(F.phases).forEach(function(ph,i){ph=obj(ph);
    var at=Math.max(0,int(ph.at));
