@@ -12,7 +12,7 @@ talks to the BattleCoach Apps Script receiver
 |---|---|
 | `index.html` | Rankings board (Recent last-10, then target + category + difficulty groups, % of best), character pages, fight reports, Join Beta + config-template download |
 | `charts.html` | Full charts / compare: uploaded-fight list (Recent last-10, category tabs, grouping), graph + tabs, manual `fight.json` drop/paste, compare vs best kill |
-| `signup.html` | Beta signup: request form (character, server, optional contact, public-logs agreement), one-time retrieval code, key reveal + config download, and Darthjohnboy's admin approve/reject section |
+| `signup.html` | Beta signup: request form (character, server, optional contact, public-logs agreement), one-time retrieval code, key reveal + config download, and Darthjohnboy's hidden admin section (`signup.html#admin`: manage/revoke signups, obscure players) |
 | `about.html` | About / Privacy: public-by-design logs, signup data + expiry, removal within 7 days, AI-built transparency |
 | `config.js` | **`RECEIVER_URL` is the single constant** the pages load — paste the receiver `/exec` URL there (see step 1) |
 | `README.md` | This file |
@@ -110,8 +110,12 @@ the delete modal on the board/charts page, with an opt-in
   pending request, no instant key, and shows a one-time retrieval
   code once. A character that already has a key or a pending
   request is rejected as a duplicate.
-- Admin: on `signup.html`, a wrong `ADMIN_KEY` fails; the right
-  one lists pending requests and can approve or reject each.
+- Admin: hidden unless `signup.html#admin` or a remembered admin
+  login on that browser. A wrong `ADMIN_KEY` fails; the right one
+  lists all signups (approve/reject pending, revoke/delete any —
+  deletes key + record) and manages the privacy obscure list
+  (names masked as Player-XXXX in public site/API responses,
+  uploader included; the list itself is never public).
 - Reveal: character + retrieval code before approval shows no key;
   after approval it reveals the upload key once, with the config
   download. Pending requests expire after 30 days, approved but

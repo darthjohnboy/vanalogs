@@ -147,11 +147,14 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 <pre id="configSnippet"></pre>
 </div>
 
-<details class="admin" id="adminSection">
+<!-- Admin section hidden by default: revealed only via signup.html#admin
+     or a remembered admin login on this browser. Hiding is cosmetic —
+     the ADMIN_KEY gate + server lockout are the actual lock. -->
+<details class="admin" id="adminSection" hidden>
 <summary>Admin (Darthjohnboy only)</summary>
 <div class="panel">
-<h2>Pending signups</h2>
-<p class="sub">Approve or reject pending signup requests. Approving does not show the player's key here — they reveal it themselves with their retrieval code. The admin key is kept in memory only, unless you tick Remember on your own computer.</p>
+<h2>Manage signups</h2>
+<p class="sub">Approve or reject pending signup requests, or revoke/delete any signup (deletes their upload key and record — use for test signups). Approving does not show the player's key here — they reveal it themselves with their retrieval code. The admin key is kept in memory only, unless you tick Remember on your own computer.</p>
 <div class="row">
 <label class="field">Admin key
 <input id="adminKey" type="password" autocomplete="off" placeholder="ADMIN_KEY"></label>
@@ -162,6 +165,14 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 <p class="note" id="adminMsg"></p>
 <p class="note" id="adminCounts"></p>
 <div id="adminList"></div>
+<h2>Obscure a player (privacy)</h2>
+<p class="sub">On request, mask a character name everywhere on the public site and API as a consistent Player-XXXX alias — including their own uploads. The obscure list itself is never public.</p>
+<div class="row">
+<label class="field">Character name
+<input id="obscureName" type="text" autocomplete="off" placeholder="Character"></label>
+<button class="btn" id="obscureAddBtn" type="button">Obscure</button>
+</div>
+<div id="obscureList"></div>
 </div>
 </details>
 </main>
@@ -363,6 +374,11 @@ function adminRememberSync(validKey){
   }
  }catch(e){}
 }
+function adminReveal(){
+ var s=el('adminSection');
+ s.hidden=false;
+ s.open=true;
+}
 function adminInit(){
  var stored=null,optin=false;
  try{
@@ -371,6 +387,10 @@ function adminInit(){
  }catch(e){}
  if(optin)el('adminRemember').checked=true;
  if(optin&&stored)el('adminKey').value=stored;
+ /* Hidden unless #admin in the URL or a remembered admin login
+    (opt-in flag + stored key, set only after a successful login). */
+ if((typeof location!=='undefined'&&location.hash==='#admin')||
+    (optin&&stored))adminReveal();
 }
 function adminClear(){
  try{
@@ -380,51 +400,83 @@ function adminClear(){
  el('adminKey').value='';
  el('adminRemember').checked=false;
  setMsg('adminMsg','Remembered admin key cleared from this browser.','note');
+ /* Back to hidden for normal visitors; #admin keeps it open. */
+ if(!(typeof location!=='undefined'&&location.hash==='#admin')){
+  el('adminSection').hidden=true;
+  el('adminSection').open=false;
+ }
 }
-function renderPending(pending,counts){
+function adminButton(label,cls,fn){
+ var b=document.createElement('button');
+ b.type='button';b.className=cls;b.textContent=label;
+ b.style.marginLeft='6px';b.onclick=fn;return b;
+}
+function renderPending(signups,counts){
  var box=el('adminList');
  clearEl(box);
  var c=counts||{};
- el('adminCounts').textContent='Pending: '+(c.pending!=null?c.pending:pending.length)+
+ el('adminCounts').textContent='Pending: '+(c.pending!=null?c.pending:'?')+
   ' · Approved: '+(c.approved!=null?c.approved:'?')+
+  ' · Revealed: '+(c.revealed!=null?c.revealed:'?')+
   ' · Rejected: '+(c.rejected!=null?c.rejected:'?');
- if(!pending.length){
+ if(!signups.length){
   var p=document.createElement('p');
-  p.className='note';p.textContent='No pending signups.';
+  p.className='note';p.textContent='No signups.';
   box.appendChild(p);
   return;
  }
  var table=document.createElement('table');
  var thead=document.createElement('thead');
  var hrow=document.createElement('tr');
- ['Character','Server','Contact','Requested','Action'].forEach(function(h){
+ ['Character','Server','Contact','Status','Requested','Action'].forEach(function(h){
   var th=document.createElement('th');th.textContent=h;hrow.appendChild(th);
  });
  thead.appendChild(hrow);table.appendChild(thead);
  var tbody=document.createElement('tbody');
- pending.forEach(function(row){
+ signups.forEach(function(row){
   /* Every server-supplied value goes through textContent — contact
      especially is attacker-controlled. Never HTML-string rendering here. */
   var tr=document.createElement('tr');
-  [row.character,row.server,row.contact,row.created].forEach(function(v){
+  [row.character,row.server,row.contact,row.status||'pending',row.created]
+  .forEach(function(v){
    var td=document.createElement('td');
    td.textContent=(v==null?'':String(v));
    tr.appendChild(td);
   });
   var actions=document.createElement('td');
-  var approve=document.createElement('button');
-  approve.type='button';approve.className='btn';approve.textContent='Approve';
-  approve.onclick=function(){adminAction('approve',String(row.character||''));};
-  var reject=document.createElement('button');
-  reject.type='button';reject.className='btn danger';reject.textContent='Reject';
-  reject.style.marginLeft='6px';
-  reject.onclick=function(){adminAction('reject',String(row.character||''));};
-  actions.appendChild(approve);actions.appendChild(reject);
+  var name=String(row.character||'');
+  if((row.status||'pending')==='pending'){
+   actions.appendChild(adminButton('Approve','btn',function(){
+    adminAction('approve',name);}));
+   actions.appendChild(adminButton('Reject','btn danger',function(){
+    adminAction('reject',name);}));
+  }
+  actions.appendChild(adminButton('Revoke / delete','btn danger',function(){
+   adminAction('revoke',name);}));
   tr.appendChild(actions);
   tbody.appendChild(tr);
  });
  table.appendChild(tbody);
  box.appendChild(table);
+}
+function renderObscure(names){
+ var box=el('obscureList');
+ clearEl(box);
+ if(!names||!names.length){
+  var p=document.createElement('p');
+  p.className='note';p.textContent='No obscured players.';
+  box.appendChild(p);return;
+ }
+ names.forEach(function(name){
+  var row=document.createElement('p');
+  row.className='note';
+  var span=document.createElement('span');
+  span.textContent=String(name)+' (masked publicly)';
+  row.appendChild(span);
+  row.appendChild(adminButton('Remove','btn ghost',function(){
+   adminAction('obscure_remove',String(name));}));
+  box.appendChild(row);
+ });
 }
 function adminLoad(doneMsg){
  var key=adminKeyValue();
@@ -433,7 +485,7 @@ function adminLoad(doneMsg){
   return Promise.resolve(false);
  }
  var btn=el('adminLoadBtn');btn.disabled=true;
- setMsg('adminMsg','Loading pending signups…','note');
+ setMsg('adminMsg','Loading signups…','note');
  return postReceiver({type:'battlecoach_admin_list',admin_key:key})
  .then(function(data){
   btn.disabled=false;
@@ -442,7 +494,9 @@ function adminLoad(doneMsg){
    return false;
   }
   adminRememberSync(key);
-  renderPending(data.pending||[],data.counts||{});
+  /* Older receivers return pending only; newer return all signups. */
+  renderPending(data.signups||data.pending||[],data.counts||{});
+  renderObscure(data.obscure||[]);
   setMsg('adminMsg',doneMsg||'','ok');
   return true;
  },function(err){
@@ -460,18 +514,28 @@ function adminAction(action,character){
  if(action==='reject'&&typeof confirm==='function'&&
     !confirm('Reject the signup for '+character+'? They will not get an upload key.'))
   return Promise.resolve(false);
- setMsg('adminMsg',(action==='approve'?'Approving ':'Rejecting ')+character+'…','note');
+ if(action==='revoke'&&typeof confirm==='function'&&
+    !confirm('Revoke / delete the signup for '+character+'? This deletes their upload key and signup record.'))
+  return Promise.resolve(false);
+ var verb={approve:'Approving ',reject:'Rejecting ',revoke:'Revoking ',
+  obscure_add:'Obscuring ',obscure_remove:'Un-obscuring '}[action]||'Working on ';
+ setMsg('adminMsg',verb+character+'…','note');
  return postReceiver({type:'battlecoach_admin_'+action,
   admin_key:key,character:character}).then(function(data){
   if(!data.ok){
-   setMsg('adminMsg',(action==='approve'?'Approve':'Reject')+' failed: '+
+   var label={approve:'Approve',reject:'Reject',revoke:'Revoke',
+    obscure_add:'Obscure',obscure_remove:'Remove obscure'}[action]||'Action';
+   setMsg('adminMsg',label+' failed: '+
     serverError(data,'the receiver refused the request.'),'err');
    return false;
   }
   adminRememberSync(key);
-  var done=(action==='approve'
-   ?'Approved '+String(data.character||character)+' — they can now reveal their upload key with their retrieval code.'
-   :'Rejected '+String(data.character||character)+'.');
+  var who=String(data.character||character);
+  var done={approve:'Approved '+who+' — they can now reveal their upload key with their retrieval code.',
+   reject:'Rejected '+who+'.',
+   revoke:'Revoked / deleted '+who+' — upload key and signup record gone.',
+   obscure_add:'Obscured '+who+' as '+String(data.alias||'Player-XXXX')+' on the public site and API.',
+   obscure_remove:'Removed '+who+' from the obscure list.'}[action]||'Done.';
   return adminLoad(done);
  },function(err){
   setMsg('adminMsg',err.message,'err');
@@ -493,6 +557,14 @@ el('copyKeyBtn').onclick=function(){
 };
 el('downloadConfigBtn').onclick=function(){downloadConfig();};
 el('adminLoadBtn').onclick=function(){adminLoad();};
+el('obscureAddBtn').onclick=function(){
+ var name=el('obscureName').value.trim();
+ if(!CHAR_RE.test(name)){
+  setMsg('adminMsg','Enter a character name to obscure (3-15 letters).','err');
+  return;
+ }
+ adminAction('obscure_add',name);
+};
 el('adminClearBtn').onclick=function(){adminClear();};
 el('adminRemember').addEventListener('change',function(){
  if(el('adminRemember').checked){
@@ -506,6 +578,10 @@ el('adminRemember').addEventListener('change',function(){
   setMsg('adminMsg','Remembered admin key cleared from this browser.','note');
  }
 });
+if(typeof addEventListener==='function')
+ addEventListener('hashchange',function(){
+  if(typeof location!=='undefined'&&location.hash==='#admin')adminReveal();
+ });
 adminInit();
 if(!receiverReady())
  setMsg('signupMsg','Signup is not live yet — the receiver has not been deployed. You can still read how it works; submitting will not send anything.','note');
