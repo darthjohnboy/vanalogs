@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign up — BattleCoach FFXI Fight Logs (Closed Beta)</title>
+<meta name="description" content="Request a BattleCoach upload key for Final Fantasy XI fight logs. Closed beta: signup is pending until John approves, then your retrieval code reveals your upload key once.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a0d12;color:#dde3ea;font-family:'Segoe UI',Arial,sans-serif}
+a{color:#7ec8f7}
+header.top{background:#0d2133;border-bottom:1px solid #1d3a52;padding:14px 20px}
+header.top .wrap{max-width:1280px;margin:auto;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.logo{font-size:26px;font-weight:700;color:#fff}
+.logo span{color:#7ee787}
+.tag{color:#9fb3c8;font-style:italic}
+.beta{background:#5a3b00;color:#ffd479;border:1px solid #a97b12;border-radius:3px;padding:2px 8px;font-size:12px;font-weight:700;letter-spacing:.08em}
+nav.main{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px}
+nav.main a{color:#9fb3c8;padding:9px 14px;font-size:15px;border-bottom:2px solid transparent;text-decoration:none}
+nav.main a:hover{color:#fff}
+nav.main a.on{color:#fff;border-bottom-color:#7ec8f7}
+main{max-width:1280px;margin:auto;padding:20px}
+h1{color:#fff;margin:6px 0 4px;font-size:32px}
+h2{color:#fff;margin:0 0 4px;font-size:20px}
+.sub{color:#93a5b8;margin:0 0 14px}
+.panel{background:#10151d;border:1px solid #232d3a;border-radius:6px;padding:16px;margin:14px 0}
+.panel.success{border-color:#2c5a3a}
+.panel.warn{border-color:#a97b12}
+.note{color:#93a5b8}.err{color:#ff8a8a}.ok{color:#7ee787}
+code{background:#0d1117;border:1px solid #232d3a;border-radius:3px;padding:1px 5px}
+pre{background:#0d1117;border:1px solid #232d3a;border-radius:4px;padding:12px;overflow:auto;font-size:13px}
+form.signup{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+form.signup label,.field{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#93a5b8}
+.hint{font-size:12px;color:#7c8da0}
+select,input[type=text],input[type=password]{background:#161c26;color:#dde3ea;border:1px solid #334154;border-radius:4px;padding:8px;font-size:14px}
+button.btn{background:#173a56;color:#fff;border:1px solid #2c5a82;border-radius:4px;padding:8px 14px;cursor:pointer;font-size:14px}
+button.btn:hover{background:#1e4a6e}
+button.btn:disabled{opacity:.55;cursor:default}
+button.btn.ghost{background:#161c26;color:#dde3ea;border-color:#334154}
+button.btn.danger{color:#ff8a8a;border-color:#5a2c2c}
+button.btn.danger:hover{background:#3a1717}
+.agree{display:flex;gap:8px;align-items:flex-start;margin:14px 0;font-size:14px}
+.agree input{margin-top:3px}
+.bigcode{font-size:30px;font-weight:700;letter-spacing:.06em;color:#fff;background:#0d1117;border:1px solid #2c5a82;border-radius:6px;padding:14px 16px;margin:10px 0;word-break:break-all;font-family:Consolas,'Courier New',monospace}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#0d1117;margin-top:10px}
+th{color:#c7d2df;text-align:left;padding:8px;background:#161d28;border:1px solid #232d3a}
+td{padding:7px 8px;border:1px solid #1d2634;vertical-align:top;word-break:break-word}
+tr:hover td{background:#121926}
+details.admin{margin:14px 0}
+details.admin summary{cursor:pointer;color:#9fb3c8;font-size:14px;padding:6px 0}
+details.admin summary:hover{color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-size:13px}
+@media(max-width:720px){h1{font-size:24px}.bigcode{font-size:22px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<div>
+<div class="logo">Battle<span>Coach</span> <span class="beta">CLOSED BETA</span></div>
+<div class="tag">because right now, Mr might be better than you</div>
+</div>
+<nav class="main">
+<a href="index.html">Rankings</a>
+<a href="charts.html">Charts</a>
+<a href="signup.html" class="on">Sign up</a>
+<a href="about.html">About / Privacy</a>
+</nav>
+</div></header>
+<main>
+<h1>Sign up for the closed beta</h1>
+<p class="sub">Request an upload key for your character. Signup puts you in the pending queue — no key is issued until John (Darthjohnboy) approves you. Viewing the logs is public and needs no key; only uploading does.</p>
+
+<div class="panel">
+<h2>1. Request an upload key</h2>
+<form class="signup" id="signupForm" novalidate>
+<label>Character name
+<input id="suCharacter" type="text" autocomplete="off" maxlength="15" placeholder="Your character">
+<span class="hint">3–15 letters only, exactly as in game (no spaces or numbers).</span></label>
+<label>Server
+<select id="suServer">
+<option>Asura</option>
+<option>Bahamut</option>
+<option>Bismarck</option>
+<option>Carbuncle</option>
+<option>Cerberus</option>
+<option>Fenrir</option>
+<option>Lakshmi</option>
+<option>Leviathan</option>
+<option>Odin</option>
+<option>Phoenix</option>
+<option selected>Quetzalcoatl</option>
+<option>Ragnarok</option>
+<option>Shiva</option>
+<option>Siren</option>
+<option>Sylph</option>
+<option>Valefor</option>
+</select></label>
+<label>Contact (optional)
+<input id="suContact" type="text" autocomplete="off" maxlength="80" placeholder="Discord / FFXIAH name">
+<span class="hint">Optional, max 80 characters — so John can reach you about your request.</span></label>
+</form>
+<label class="agree"><input type="checkbox" id="suAgree">
+<span>I understand uploaded logs are <b>public</b> and show the <b>whole party/alliance</b> (character names, jobs, damage/healing, buffs, deaths and timelines), not just me — there is no switch that hides anyone from a log. I have read the <a href="about.html">About / Privacy</a> page, including how to ask for a log involving me to be removed (within 7 days).</span></label>
+<p><button class="btn" id="signupBtn" type="submit" form="signupForm">Submit signup request</button>
+<span class="note" id="signupMsg"></span></p>
+</div>
+
+<div class="panel success" id="signupSuccess" style="display:none">
+<h2>Request received — pending approval</h2>
+<p>Signup for <b id="signupSuccessChar"></b> is in the queue. Save this retrieval code now:</p>
+<div class="bigcode" id="signupCode"></div>
+<p><button class="btn" id="copyCodeBtn" type="button">Copy retrieval code</button>
+<span class="note" id="copyCodeMsg"></span></p>
+<ul>
+<li><b>This code is shown once.</b> This page does not store it — if you lose it, you will have to ask John to sort it out manually.</li>
+<li><b>No upload key yet:</b> a key is only issued after John approves your request.</li>
+<li>Check back here with your character name + this code (section 2 below) to see your status and, once approved, reveal your upload key. Pending requests expire after 30 days, and an approved key that has not been revealed expires after 14 days — do not sit on the code.</li>
+</ul>
+</div>
+
+<div class="panel">
+<h2>2. Check status / reveal your upload key</h2>
+<p class="sub">Already signed up? Enter your character name and the retrieval code you saved.</p>
+<div class="row">
+<label class="field">Character name
+<input id="rvCharacter" type="text" autocomplete="off" maxlength="15" placeholder="Your character"></label>
+<label class="field">Retrieval code
+<input id="rvCode" type="text" autocomplete="off" placeholder="Code from signup"></label>
+<button class="btn" id="revealBtn" type="button">Check status</button>
+</div>
+<p class="note" id="revealMsg"></p>
+</div>
+
+<div class="panel success" id="revealSuccess" style="display:none">
+<h2>Approved — your upload key</h2>
+<p>Upload key for <b id="revealChar"></b>:</p>
+<div class="bigcode" id="revealKey"></div>
+<p><button class="btn" id="copyKeyBtn" type="button">Copy upload key</button>
+<button class="btn ghost" id="downloadConfigBtn" type="button">Download upload_config.json</button>
+<span class="note" id="copyKeyMsg"></span></p>
+<ul>
+<li><b>Save it now — the key is shown once.</b> This page does not store it, and checking again will not show it a second time.</li>
+<li><b>Never share your key.</b> It authorizes uploading logs as your character. It cannot delete logs (deleting needs the separate admin DELETE_KEY).</li>
+<li>Save the ready-made config below as <code>Windower/addons/battlecoach/data/upload_config.json</code> — it already contains your character, this site's receiver address and your key in the <code>keys</code> map.</li>
+</ul>
+<pre id="configSnippet"></pre>
+</div>
+
+<details class="admin" id="adminSection">
+<summary>Admin (John only)</summary>
+<div class="panel">
+<h2>Pending signups</h2>
+<p class="sub">Approve or reject pending signup requests. Approving does not show the player's key here — they reveal it themselves with their retrieval code. The admin key is kept in memory only, unless you tick Remember on your own computer.</p>
+<div class="row">
+<label class="field">Admin key
+<input id="adminKey" type="password" autocomplete="off" placeholder="ADMIN_KEY"></label>
+<label class="note"><input type="checkbox" id="adminRemember"> Remember admin key on this browser</label>
+<button class="btn" id="adminLoadBtn" type="button">Load pending</button>
+<button class="btn ghost" id="adminClearBtn" type="button">Clear remembered key</button>
+</div>
+<p class="note" id="adminMsg"></p>
+<p class="note" id="adminCounts"></p>
+<div id="adminList"></div>
+</div>
+</details>
+</main>
+<footer>BattleCoach closed beta · <a href="index.html">Rankings</a> · <a href="charts.html">Full charts / compare</a> · <a href="signup.html">Sign up</a> · because right now, Mr might be better than you<br>
+<span class="note">Uploaded logs are public and show the whole party (names, jobs, damage). Want one involving you removed? Ask John (Darthjohnboy) — delete admins John + Stoutheart handle requests within 7 days. See <a href="about.html">About / Privacy</a>.</span></footer>
+
+<script src="config.js"></script>
+<script>
+var API_URL=RECEIVER_URL; /* single constant in config.js */
+var CHAR_RE=/^[A-Za-z]{3,15}$/;
+var ADMIN_STORE='battlecoach_admin_key',ADMIN_OPTIN='battlecoach_remember_admin_key';
+var _signupCode=null,_revealCharacter=null,_revealKey=null;
+
+function el(id){return document.getElementById(id);}
+function setMsg(id,text,cls){
+ var m=el(id);if(!m)return;
+ m.textContent=text||'';
+ m.className=cls||'note';
+}
+function clearEl(node){
+ while(node&&node.children&&node.children.length){
+  var c=node.children[0];
+  if(c&&c.remove)c.remove();else node.children.shift();
+ }
+ if(node)node.textContent='';
+}
+function receiverReady(){
+ return !!API_URL&&API_URL.indexOf('RECEIVER-NOT-SET')<0;
+}
+/* POST JSON as text/plain: a CORS "simple request", so no preflight
+   (Apps Script sends no CORS headers). The JSON response is read back.
+   Any failure rejects with a plain-language message — callers must
+   never show success on a rejection. */
+function postReceiver(payload){
+ if(!receiverReady())
+  return Promise.reject(new Error('Receiver not set yet — signup is not live. '+
+   'The receiver URL in config.js is still the placeholder, so nothing was sent. '+
+   'Try again once John deploys it, or ask Darthjohnboy in game / Discord / FFXIAH.'));
+ return fetch(API_URL,{
+  method:'POST',
+  headers:{'Content-Type':'text/plain'},
+  body:JSON.stringify(payload)
+ }).then(function(resp){
+  return resp.text().then(function(text){
+   var data=null;
+   try{data=JSON.parse(text);}catch(e){}
+   if(!data||typeof data!=='object')
+    throw new Error('Receiver unreachable / not deployed yet — it did not return '+
+     'a readable answer, so nothing was submitted. Try again later, or ask '+
+     'Darthjohnboy in game / Discord / FFXIAH.');
+   return data;
+  });
+ },function(){
+  throw new Error('Receiver unreachable / not deployed yet — nothing was '+
+   'submitted. Check your connection and try again later, or ask '+
+   'Darthjohnboy in game / Discord / FFXIAH.');
+ });
+}
+function serverError(data,fallback){
+ return (data&&data.error)?String(data.error):fallback;
+}
+function copyText(text,msgId,okText){
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(text).then(function(){
+   setMsg(msgId,okText,'ok');
+  },function(){
+   setMsg(msgId,'Copy failed — select it above and copy it manually.','err');
+  });
+ else setMsg(msgId,'Select it above and copy it manually.','note');
+}
+
+/* ---------- 1. signup ---------- */
+function submitSignup(){
+ var character=el('suCharacter').value.trim();
+ var server=el('suServer').value;
+ var contact=el('suContact').value.trim();
+ if(!CHAR_RE.test(character)){
+  setMsg('signupMsg','Character name must be 3–15 letters only (no spaces or numbers), exactly as in game.','err');
+  return Promise.resolve(false);
+ }
+ if(contact.length>80){
+  setMsg('signupMsg','Contact must be 80 characters or fewer.','err');
+  return Promise.resolve(false);
+ }
+ if(!el('suAgree').checked){
+  setMsg('signupMsg','Please tick the box agreeing that uploaded logs are public and show the whole party before submitting.','err');
+  return Promise.resolve(false);
+ }
+ var btn=el('signupBtn');btn.disabled=true;
+ setMsg('signupMsg','Sending signup request…','note');
+ return postReceiver({type:'battlecoach_signup',character:character,
+  server:server,contact:contact,agree:true}).then(function(data){
+  btn.disabled=false;
+  if(!data.ok){
+   setMsg('signupMsg','Signup failed: '+serverError(data,'the receiver refused the request.'),'err');
+   return false;
+  }
+  if(!data.code){
+   setMsg('signupMsg','Signup failed: the receiver accepted the request but returned no retrieval code — ask John before trying again.','err');
+   return false;
+  }
+  _signupCode=String(data.code); /* memory only — never localStorage */
+  el('signupSuccessChar').textContent=String(data.character||character);
+  el('signupCode').textContent=_signupCode;
+  el('signupSuccess').style.display='';
+  el('rvCharacter').value=String(data.character||character);
+  setMsg('signupMsg','Request received — save your retrieval code below.','ok');
+  if(el('signupSuccess').scrollIntoView)el('signupSuccess').scrollIntoView();
+  return true;
+ },function(err){
+  btn.disabled=false;
+  setMsg('signupMsg',err.message,'err');
+  return false;
+ });
+}
+
+/* ---------- 2. reveal / status ---------- */
+function configText(character,key){
+ var keys={};keys[character]=key;
+ return JSON.stringify({player:character,url:API_URL,keys:keys,
+  helper_auto_update:true},null,2)+'\n';
+}
+function checkReveal(){
+ var character=el('rvCharacter').value.trim();
+ var code=el('rvCode').value.trim();
+ if(!CHAR_RE.test(character)){
+  setMsg('revealMsg','Character name must be 3–15 letters only, exactly as in game.','err');
+  return Promise.resolve(false);
+ }
+ if(!code){
+  setMsg('revealMsg','Enter the retrieval code you saved at signup.','err');
+  return Promise.resolve(false);
+ }
+ var btn=el('revealBtn');btn.disabled=true;
+ setMsg('revealMsg','Checking…','note');
+ return postReceiver({type:'battlecoach_signup_reveal',
+  character:character,code:code}).then(function(data){
+  btn.disabled=false;
+  if(!data.ok){
+   setMsg('revealMsg','Check failed: '+serverError(data,'the receiver refused the request.'),'err');
+   return false;
+  }
+  if(data.status==='approved'){
+   if(!data.key){
+    setMsg('revealMsg','Approved, but the receiver returned no upload key — ask John before trying again.','err');
+    return false;
+   }
+   _revealCharacter=String(data.character||character);
+   _revealKey=String(data.key); /* memory only — never localStorage */
+   el('revealChar').textContent=_revealCharacter;
+   el('revealKey').textContent=_revealKey;
+   el('configSnippet').textContent=configText(_revealCharacter,_revealKey);
+   el('revealSuccess').style.display='';
+   setMsg('revealMsg','Approved — save your upload key below now; it is shown once.','ok');
+   if(el('revealSuccess').scrollIntoView)el('revealSuccess').scrollIntoView();
+   return true;
+  }
+  el('revealSuccess').style.display='none';
+  if(data.status==='pending')
+   setMsg('revealMsg','Still pending — John has not approved this signup yet. No upload key has been issued; check back later with the same character + code.','note');
+  else if(data.status==='rejected')
+   setMsg('revealMsg','This signup was not approved. If you think that is a mistake, ask Darthjohnboy in game / Discord / FFXIAH.','err');
+  else if(data.status==='revealed')
+   setMsg('revealMsg','Your upload key was already revealed once and cannot be shown again. If you lost it, ask John about a manual reissue.','err');
+  else
+   setMsg('revealMsg','Unexpected status from the receiver: '+String(data.status||'(none)')+' — ask John if this keeps happening.','err');
+  return true;
+ },function(err){
+  btn.disabled=false;
+  setMsg('revealMsg',err.message,'err');
+  return false;
+ });
+}
+function downloadConfig(){
+ if(!_revealCharacter||!_revealKey){
+  setMsg('copyKeyMsg','Reveal your key first, then download the config.','err');
+  return;
+ }
+ var blob=new Blob([configText(_revealCharacter,_revealKey)],
+  {type:'application/json'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='upload_config.json';document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+ setMsg('copyKeyMsg','Config downloaded — save it as Windower/addons/battlecoach/data/upload_config.json','ok');
+}
+
+/* ---------- 3. admin ---------- */
+function adminKeyValue(){return el('adminKey').value;}
+function adminRememberSync(validKey){
+ /* Only called after the receiver accepted the key. Opt-in mirrors
+    the delete modal: remember is explicit, clear removes it. */
+ try{
+  if(el('adminRemember').checked){
+   localStorage.setItem(ADMIN_STORE,validKey);
+   localStorage.setItem(ADMIN_OPTIN,'1');
+  }else{
+   localStorage.removeItem(ADMIN_STORE);
+   localStorage.removeItem(ADMIN_OPTIN);
+  }
+ }catch(e){}
+}
+function adminInit(){
+ var stored=null,optin=false;
+ try{
+  stored=localStorage.getItem(ADMIN_STORE);
+  optin=localStorage.getItem(ADMIN_OPTIN)=='1';
+ }catch(e){}
+ if(optin)el('adminRemember').checked=true;
+ if(optin&&stored)el('adminKey').value=stored;
+}
+function adminClear(){
+ try{
+  localStorage.removeItem(ADMIN_STORE);
+  localStorage.removeItem(ADMIN_OPTIN);
+ }catch(e){}
+ el('adminKey').value='';
+ el('adminRemember').checked=false;
+ setMsg('adminMsg','Remembered admin key cleared from this browser.','note');
+}
+function renderPending(pending,counts){
+ var box=el('adminList');
+ clearEl(box);
+ var c=counts||{};
+ el('adminCounts').textContent='Pending: '+(c.pending!=null?c.pending:pending.length)+
+  ' · Approved: '+(c.approved!=null?c.approved:'?')+
+  ' · Rejected: '+(c.rejected!=null?c.rejected:'?');
+ if(!pending.length){
+  var p=document.createElement('p');
+  p.className='note';p.textContent='No pending signups.';
+  box.appendChild(p);
+  return;
+ }
+ var table=document.createElement('table');
+ var thead=document.createElement('thead');
+ var hrow=document.createElement('tr');
+ ['Character','Server','Contact','Requested','Action'].forEach(function(h){
+  var th=document.createElement('th');th.textContent=h;hrow.appendChild(th);
+ });
+ thead.appendChild(hrow);table.appendChild(thead);
+ var tbody=document.createElement('tbody');
+ pending.forEach(function(row){
+  /* Every server-supplied value goes through textContent — contact
+     especially is attacker-controlled. Never HTML-string rendering here. */
+  var tr=document.createElement('tr');
+  [row.character,row.server,row.contact,row.created].forEach(function(v){
+   var td=document.createElement('td');
+   td.textContent=(v==null?'':String(v));
+   tr.appendChild(td);
+  });
+  var actions=document.createElement('td');
+  var approve=document.createElement('button');
+  approve.type='button';approve.className='btn';approve.textContent='Approve';
+  approve.onclick=function(){adminAction('approve',String(row.character||''));};
+  var reject=document.createElement('button');
+  reject.type='button';reject.className='btn danger';reject.textContent='Reject';
+  reject.style.marginLeft='6px';
+  reject.onclick=function(){adminAction('reject',String(row.character||''));};
+  actions.appendChild(approve);actions.appendChild(reject);
+  tr.appendChild(actions);
+  tbody.appendChild(tr);
+ });
+ table.appendChild(tbody);
+ box.appendChild(table);
+}
+function adminLoad(doneMsg){
+ var key=adminKeyValue();
+ if(!key){
+  setMsg('adminMsg','Enter the admin key first.','err');
+  return Promise.resolve(false);
+ }
+ var btn=el('adminLoadBtn');btn.disabled=true;
+ setMsg('adminMsg','Loading pending signups…','note');
+ return postReceiver({type:'battlecoach_admin_list',admin_key:key})
+ .then(function(data){
+  btn.disabled=false;
+  if(!data.ok){
+   setMsg('adminMsg','Load failed: '+serverError(data,'the receiver refused the request.'),'err');
+   return false;
+  }
+  adminRememberSync(key);
+  renderPending(data.pending||[],data.counts||{});
+  setMsg('adminMsg',doneMsg||'','ok');
+  return true;
+ },function(err){
+  btn.disabled=false;
+  setMsg('adminMsg',err.message,'err');
+  return false;
+ });
+}
+function adminAction(action,character){
+ var key=adminKeyValue();
+ if(!key){
+  setMsg('adminMsg','Enter the admin key first.','err');
+  return Promise.resolve(false);
+ }
+ if(action==='reject'&&typeof confirm==='function'&&
+    !confirm('Reject the signup for '+character+'? They will not get an upload key.'))
+  return Promise.resolve(false);
+ setMsg('adminMsg',(action==='approve'?'Approving ':'Rejecting ')+character+'…','note');
+ return postReceiver({type:'battlecoach_admin_'+action,
+  admin_key:key,character:character}).then(function(data){
+  if(!data.ok){
+   setMsg('adminMsg',(action==='approve'?'Approve':'Reject')+' failed: '+
+    serverError(data,'the receiver refused the request.'),'err');
+   return false;
+  }
+  adminRememberSync(key);
+  var done=(action==='approve'
+   ?'Approved '+String(data.character||character)+' — they can now reveal their upload key with their retrieval code.'
+   :'Rejected '+String(data.character||character)+'.');
+  return adminLoad(done);
+ },function(err){
+  setMsg('adminMsg',err.message,'err');
+  return false;
+ });
+}
+
+/* ---------- wiring ---------- */
+el('signupForm').addEventListener('submit',function(e){
+ if(e&&e.preventDefault)e.preventDefault();
+ submitSignup();
+});
+el('copyCodeBtn').onclick=function(){
+ if(_signupCode)copyText(_signupCode,'copyCodeMsg','Retrieval code copied — save it somewhere safe.');
+};
+el('revealBtn').onclick=function(){checkReveal();};
+el('copyKeyBtn').onclick=function(){
+ if(_revealKey)copyText(_revealKey,'copyKeyMsg','Upload key copied — never share it.');
+};
+el('downloadConfigBtn').onclick=function(){downloadConfig();};
+el('adminLoadBtn').onclick=function(){adminLoad();};
+el('adminClearBtn').onclick=function(){adminClear();};
+el('adminRemember').addEventListener('change',function(){
+ if(el('adminRemember').checked){
+  try{localStorage.setItem(ADMIN_OPTIN,'1');}catch(e){}
+  setMsg('adminMsg','Admin key will be remembered on this browser after the next successful admin action. Only do this on your own computer.','note');
+ }else{
+  try{
+   localStorage.removeItem(ADMIN_STORE);
+   localStorage.removeItem(ADMIN_OPTIN);
+  }catch(e){}
+  setMsg('adminMsg','Remembered admin key cleared from this browser.','note');
+ }
+});
+adminInit();
+if(!receiverReady())
+ setMsg('signupMsg','Signup is not live yet — the receiver has not been deployed. You can still read how it works; submitting will not send anything.','note');
+</script>
+</body>
+</html>
