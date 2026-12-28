@@ -41,7 +41,7 @@ tr:hover td{background:#121926}
 .note{color:#93a5b8}.err{color:#ff8a8a}.ok{color:#7ee787}
 .parse{font-weight:700;text-align:center}
 .job{color:#7ec8f7;font-weight:600;white-space:nowrap}
-.charlink{cursor:pointer;color:#fff;font-weight:700;text-decoration:none}
+.charlink{cursor:pointer;color:#fff;font-weight:700;text-decoration:underline;text-decoration-color:rgba(126,200,247,.55);text-underline-offset:2px}
 .charlink:hover{text-decoration:underline;color:#7ec8f7}
 .legend .charlink{font-weight:400}
 .catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
@@ -397,7 +397,7 @@ function applyRoute(){
    document.getElementById('fightBody').innerHTML=
     '<div class="panel"><p class="note">Pick a fight from Rankings or a character page instead.</p></div>';
   }
- }else if(r.player&&playerKnown&&!r.category){
+ }else if(r.player&&!r.category){
   show('characters');renderCharPage(r.player,'');
  }else{
   show('rankings');
@@ -651,7 +651,7 @@ document.addEventListener('click',function(e){
  var cp=e.target.closest('[data-copyroute]');
  if(cp){copyDeepLink(parseRoute(cp.dataset.copyroute),cp);return;}
  var c=e.target.closest('[data-char]');
- if(c){routePlayer=c.dataset.char;show('characters');
+ if(c){e.preventDefault();routePlayer=c.dataset.char;show('characters');
   renderCharPage(c.dataset.char,'');setRoute({player:c.dataset.char});return;}
  var d=e.target.closest('[data-del]');
  if(d){deleteFight(+d.dataset.del);return;}
