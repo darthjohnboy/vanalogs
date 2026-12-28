@@ -98,7 +98,7 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 
 <section class="view on" id="view-rankings">
 <h1>Rankings</h1>
-<p class="sub">Uploaded BattleCoach fights, ranked within each target + category (Other/Exemplar excluded from the DPS board). Public viewing, invite-only uploading while in closed beta.</p>
+<p class="sub">Uploaded BattleCoach fights, ranked within each target + category by personal DPS - skillchains excluded (Other/Exemplar excluded from the DPS board). Public viewing, invite-only uploading while in closed beta.</p>
 <div class="panel filters">
 <label>Server<select id="fServer"></select></label>
 <label>Content<select id="fCategory"></select></label>
@@ -107,7 +107,7 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 <label>Difficulty<select id="fDiff" title="HTMB/Ambuscade difficulty tag (//coach diff ve|e|n|d|vd)"><option value="">All difficulties</option><option value="VE">VE - Very Easy</option><option value="E">E - Easy</option><option value="N">N - Normal</option><option value="D">D - Difficult</option><option value="VD">VD - Very Difficult</option><option value="none">Untagged</option></select></label>
 <label>Search<input id="fSearch" type="search" placeholder="target / zone / player"></label>
 <label>Rank by<select id="fMetric">
-<option value="dps">Total DPS</option>
+<option value="dps">Personal DPS</option>
 <option value="kill">Fastest kill</option>
 <option value="new">Newest</option>
 </select></label>
@@ -199,13 +199,24 @@ function num(v,d){var n=Number(v);return isFinite(n)?n:(d||0);}
 function int(v){return Math.round(num(v));}
 function arr(v){return Array.isArray(v)?v:[];}
 function obj(v){return (v&&typeof v=='object'&&!Array.isArray(v))?v:{};}
-function dpsOf(m){return Math.max(0,num(m&&m.total_dps));}
+// Rankings / % of best use personal DPS (skillchains excluded).
+// Older metas without personal_dps fall back to total_dps, which
+// may include skillchains until receiver redeploy/backfill.
+function dpsOf(m){return Math.max(0,num(m&&(m.personal_dps!=null?m.personal_dps:m.total_dps)));}
+// Party skillchain total: sum of per-player SC closed, else the
+// top-level sc_damage party total (new fight JSON).
+function scTotalOf(F){F=obj(F);var has=false,tot=0;
+ arr(F.party).forEach(function(p){p=obj(p);
+  if(p.sc_damage!=null){has=true;tot+=Math.max(0,num(p.sc_damage));}});
+ return has?tot:Math.max(0,num(F.sc_damage));}
+function scCountOf(F){var tot=0;arr(obj(F).party).forEach(function(p){
+ tot+=Math.max(0,int(obj(p).sc_count));});return tot;}
 function durOf(m){return Math.max(0,num(m&&m.duration));}
 function isTrashCat(m){var c=metaCat(m);return c=='Other'||c=='Exemplar';}
 function dedupeRows(rows){
  // Multibox: same fight uploaded by several characters shares
- // started+target. Keep one display row: highest dealt
- // (total_dps x duration; total_dps alone if no duration),
+ // started+target. Keep one display row: highest personal
+ // dealt (personal DPS x duration; DPS alone if no duration),
  // latest upload on a tie.
  var byKey={},kept=[],hidden=0;
  rows.forEach(function(r){
@@ -231,7 +242,7 @@ function dedupeById(rows){
  return{rows:kept,hidden:hidden};}
 function groupKeyOf(m){return normTarget(m&&m.target)+'|'+metaCat(m)+'|'+diffOf(m);}
 function bestMapOf(rows){
- // Best DPS / fastest kill per target+category+difficulty,
+ // Best personal DPS / fastest kill per target+category+difficulty,
  // from deduped non-Other/Exemplar rows only.
  var map={};
  rows.forEach(function(r){if(isTrashCat(r.m))return;
@@ -413,8 +424,10 @@ window.addEventListener('hashchange',function(){
 function sampleData(){
  var now=Math.floor(Date.now()/1000), out=[], i=0;
  function add(player,job,sub,cat,target,zone,dur,dps,extra){
+  var scDps=Math.round(dps*0.08);
   var m={player:player,job:job,job_level:99,sub_job:sub,sub_job_level:59,
-   category:cat,target:target,zone:zone,duration:dur,total_dps:dps,
+   category:cat,target:target,zone:zone,duration:dur,
+   personal_dps:dps,sc_dps:scDps,total_dps:dps+scDps,sc_separate:true,
    started:now-(++i)*86400,uploaded_at:new Date((now-i*86400)*1000).toISOString(),
    id:'sample'+i,server:'Quetzalcoatl',
    party_jobs:[{name:player,job:job,job_level:99,sub_job:sub,sub_job_level:59}]};
@@ -461,7 +474,7 @@ function fillFilters(){
   var best=(c=='Other'||c=='Exemplar')?null:inCat.slice()
    .sort(function(a,b){return dpsOf(b.m)-dpsOf(a.m);})[0];
   return '<div class="catcard" data-cat="'+esc(c)+'" role="button" tabindex="0"><b>'+esc(c)+'</b>'+
-   inCat.length+' fight(s)'+(best?'<br><span class="note">Top: '+playerLink(best.m.player)+' · '+fmtN(dpsOf(best.m))+' DPS</span>':'')+'</div>';}).join('');
+   inCat.length+' fight(s)'+(best?'<br><span class="note">Top: '+playerLink(best.m.player)+' · '+fmtN(dpsOf(best.m))+' personal DPS</span>':'')+'</div>';}).join('');
 }
 function filtered(){
  var srv=document.getElementById('fServer').value;
@@ -504,7 +517,7 @@ function renderBoard(){
    '<p class="note">'+(metas.length?'No recent uploads match the current filters.':'No uploads yet. Beta is young — view sample data to see how it will look.')+'</p>';return;}
   document.getElementById('board').innerHTML=
    '<table><thead><tr><th>Character</th><th>Category</th><th>Target</th><th>Job</th><th>% of best</th>'+
-   '<th class="num">Total DPS</th><th class="num hide">Kill</th><th class="hide">When</th><th></th></tr></thead><tbody>'+
+   '<th class="num">Personal DPS</th><th class="num hide">Kill</th><th class="hide">When</th><th></th></tr></thead><tbody>'+
    rowsR.map(function(r){var m=r.m;
     var pct=pctOfBest(m,'dps',bestR);
     return '<tr'+(routePlayer&&m.player==routePlayer?' class="hl"':'')+'><td>'+playerLink(m.player)+''+copyBtn({player:String(m.player||'')},'player')+
@@ -545,11 +558,11 @@ function renderBoard(){
   cat?cat+' — by target + difficulty':'Rankings by target + category + difficulty';
  document.getElementById('boardSub').textContent=rows.length+' fight(s) in '+
   order.length+' target group(s) · ranked within each target + category + difficulty by '+
-  (metric=='kill'?'fastest kill':metric=='new'?'newest':'total DPS')+
+  (metric=='kill'?'fastest kill':metric=='new'?'newest':'personal DPS')+
   ' · % of best is within target + category + difficulty'+
   (metric=='dps'?' · Other/Exemplar excluded from the DPS board':'')+
   (ded.hidden?' · '+ded.hidden+' duplicate multibox upload(s) hidden':'')+
-  ' · older uploads may show double-counted skillchains in total DPS; opening a fight shows normalized numbers'+
+  ' · rankings use personal DPS (skillchains excluded, shown separately in fight reports); older entries without personal DPS fall back to total DPS and may include skillchains until the receiver is redeployed/backfilled'+
   (sampleMode?' · SAMPLE DATA (not real uploads)':' · live beta uploads');
  if(!rows.length){document.getElementById('board').innerHTML=
   '<p class="note">'+(metric=='dps'&&trashHidden
@@ -559,7 +572,7 @@ function renderBoard(){
  order.forEach(function(g){
   h+='<h3>'+esc(g.target)+' \u00b7 '+esc(g.cat)+' \u00b7 '+esc(g.diff||'Untagged')+'</h3>'+
    '<table><thead><tr><th>#</th><th>Character</th><th>Job</th><th>% of best</th>'+
-   '<th class="num">Total DPS</th><th class="num hide">Kill</th><th class="hide">When</th><th></th></tr></thead><tbody>';
+   '<th class="num">Personal DPS</th><th class="num hide">Kill</th><th class="hide">When</th><th></th></tr></thead><tbody>';
   h+=g.rows.map(function(r,idx){var m=r.m;
    var pct=pctOfBest(m,metric=='kill'?'kill':'dps',best);
    return '<tr'+(routePlayer&&m.player==routePlayer?' class="hl"':'')+'><td>'+(idx+1)+'</td>'+
@@ -604,7 +617,7 @@ function renderCharacters(){
  var list=Object.keys(by).map(function(k){return by[k];})
   .sort(function(a,b){return b.best-a.best;});
  document.getElementById('charList').innerHTML=list.length?
-  '<table><thead><tr><th>Character</th><th>Server</th><th>Jobs</th><th class="num">Fights</th><th class="num">Best total DPS</th><th class="hide">Categories</th></tr></thead><tbody>'+
+  '<table><thead><tr><th>Character</th><th>Server</th><th>Jobs</th><th class="num">Fights</th><th class="num">Best personal DPS</th><th class="hide">Categories</th></tr></thead><tbody>'+
   list.map(function(c){return '<tr'+(routePlayer&&c.name==routePlayer?' class="hl"':'')+'><td>'+playerLink(c.name)+''+copyBtn({player:c.name},'player')+'</td>'+
    '<td>'+esc(c.server)+'</td><td class="job">'+esc(Object.keys(c.jobs).sort().join(' ')||'—')+'</td>'+
    '<td class="num">'+c.fights+'</td><td class="num dps">'+(c.best?fmtN(c.best):'—')+'</td>'+
@@ -630,14 +643,14 @@ function renderCharPage(name,jobFilter){
   Object.keys(jobs).sort().map(function(j){
    return '<option'+(j==jobFilter?' selected':'')+'>'+esc(j)+'</option>';}).join('')+
   '</select></label></p>'+
-  '<h3>Best DPS per category (Other/Exemplar excluded)</h3><table><thead><tr><th>Category</th><th>Target</th><th>Job</th><th class="num">Total DPS</th><th class="num">Kill</th><th></th></tr></thead><tbody>'+
+  '<h3>Best personal DPS per category (Other/Exemplar excluded)</h3><table><thead><tr><th>Category</th><th>Target</th><th>Job</th><th class="num">Personal DPS</th><th class="num">Kill</th><th></th></tr></thead><tbody>'+
   Object.keys(bestByCat).sort().map(function(c){var r=bestByCat[c];
    return '<tr><td>'+esc(c)+'</td><td><strong>'+esc(r.m.target||'Fight')+'</strong>'+diffBadge(r.m)+'</td>'+
     '<td class="job">'+esc(jobLabel(r.m)||'—')+'</td><td class="num dps">'+fmtN(dpsOf(r.m))+'</td>'+
     '<td class="num">'+fmtT(r.m.duration)+'</td>'+
     '<td><button class="btn ghost" data-fight="'+int(r.i)+'">View</button>'+deleteBtn(r.i)+'</td></tr>';}).join('')+
   '</tbody></table><h3 style="margin-top:18px">Fights'+(jobFilter?' as '+esc(jobFilter):'')+'</h3>'+
-  '<table><thead><tr><th>Target</th><th>Category</th><th>Job</th><th class="num">Total DPS</th><th class="num">Kill</th><th>When</th><th></th></tr></thead><tbody>'+
+  '<table><thead><tr><th>Target</th><th>Category</th><th>Job</th><th class="num">Personal DPS</th><th class="num">Kill</th><th>When</th><th></th></tr></thead><tbody>'+
   shown.map(function(r){return '<tr><td><strong>'+esc(r.m.target||'Fight')+'</strong>'+diffBadge(r.m)+'</td>'+
    '<td>'+esc(metaCat(r.m))+'</td><td class="job">'+esc(jobLabel(r.m)||'—')+'</td>'+
    '<td class="num dps">'+fmtN(dpsOf(r.m))+'</td><td class="num">'+fmtT(r.m.duration)+'</td>'+
@@ -666,7 +679,7 @@ function openFight(i){
  document.getElementById('fightTitle').textContent=(m.target||'View Fight')+(diffOf(m)?' ['+diffOf(m)+']':'');
  document.getElementById('fightSub').innerHTML=esc(metaCat(m)+(diffOf(m)?' '+diffOf(m)+' - '+DIFF_LABEL[diffOf(m)]:'')+' · '+(m.zone?m.zone+' · ':'')+
   'uploaded by ')+playerLink(m.player)+esc((jobLabel(m)?' ('+jobLabel(m)+')':'')+' · '+when(m)+
-  ' · kill '+fmtT(durOf(m))+' · total '+fmtN(dpsOf(m))+' DPS');
+  ' · kill '+fmtT(durOf(m))+' · personal '+fmtN(dpsOf(m))+' DPS');
  document.getElementById('fightDelete').innerHTML=
   copyBtn({fight:String(m.id),player:routePlayer||undefined},'fight')+deleteBtn(i);
  setRoute({fight:String(m.id),player:routePlayer||undefined});
@@ -707,7 +720,7 @@ function parseHtml(F){
   h+='<p>'+multi('Multi main',pr.multi_main)+'<br>'+multi('Multi off',pr.multi_off)+'</p>';
   h+='<p>Add. effect '+fmtN(obj(pr.add_effect).damage)+' x'+int(obj(pr.add_effect).tally)+
    ' &middot; Spike/counter '+fmtN(obj(pr.spike).damage)+' x'+int(obj(pr.spike).tally)+
-   ' &middot; Skillchain '+fmtN(obj(pr.skillchain).damage)+' x'+int(obj(pr.skillchain).tally)+'</p>';
+   ' &middot; Skillchain closed '+fmtN(obj(pr.skillchain).damage)+' x'+int(obj(pr.skillchain).tally)+' (not in personal DPS)</p>';
   if(num(d.incoming))h+='<p>Defense: incoming '+int(d.incoming)+' &middot; evade '+pc(d.evade,d.incoming)+' ('+int(d.evade)+
    ') &middot; parry '+pc(d.parry,num(d.incoming)-num(d.evade))+' ('+int(d.parry)+
    ') &middot; block '+pc(d.block,num(d.incoming)-num(d.evade)-num(d.parry))+' ('+int(d.block)+
@@ -746,12 +759,17 @@ function metricRows(F,metric){
    buckets:arr(p[metric+'_b']).slice(0,86400).map(function(v){return num(v);})};})
   .filter(function(r){return r.amount>0||metric=='dealt';});
  rs.sort(function(a,b){return b.amount-a.amount||a.name.localeCompare(b.name);});
+ // Damage Done: rows are personal damage; share denominator and
+ // Total are personal + skillchain, DPS per player is personal.
+ var personal=total,sc=metric=='dealt'?scTotalOf(F):0;
+ total=personal+sc;
  rs.forEach(function(r,i){r.color=COLORS[i%COLORS.length];
   r.pct=total?r.amount*100/total:0;r.dps=r.amount/dur;});
- return{rows:rs,total:total,dur:dur};}
+ return{rows:rs,total:total,personal:personal,sc:sc,
+  scCount:metric=='dealt'?scCountOf(F):0,dur:dur};}
 function tableHtml(F,metric,unit){
- var d=metricRows(F,metric),max=d.rows.length?d.rows[0].amount:1,showSc=metric=='dealt';
- var h='<table><thead><tr><th>Share %</th><th>Name</th><th class="amt">Amount</th>'+(showSc?'<th>Skillchain</th>':'')+'<th>Active</th><th>'+esc(unit)+'</th><th>Deaths</th></tr></thead><tbody>';
+ var d=metricRows(F,metric),max=Math.max(d.rows.length?d.rows[0].amount:1,d.sc||0),showSc=metric=='dealt';
+ var h='<table><thead><tr><th>Share %</th><th>Name</th><th class="amt">Amount</th>'+(showSc?'<th>SC closed</th>':'')+'<th>Active</th><th>'+esc(unit)+'</th><th>Deaths</th></tr></thead><tbody>';
  d.rows.forEach(function(r){
   var bar=max>0?Math.max(0,Math.min(100,r.amount*100/max)):0;
   h+='<tr'+(typeof routePlayer!='undefined'&&routePlayer&&r.name==routePlayer?' class="hl"':'')+'><td class="parse" style="color:'+parseColor(r.pct)+'">'+Math.round(num(r.pct))+'</td><td style="color:'+r.color+'">'+playerLink(r.name,null,r.color)+(r.job?' <span class="note">'+esc(jobLabel(r))+'</span>':'')+
@@ -759,10 +777,18 @@ function tableHtml(F,metric,unit){
   bar+'%;background:'+r.color+'"></span></span>'+fmtAmt(r.amount)+
   '</td>'+(showSc?'<td class="num">'+(r.sc?fmtN(r.sc)+(r.scCount?' x'+int(r.scCount):''):'—')+'</td>':'')+
   '<td class="num">'+num(r.active).toFixed(2)+'%</td><td class="dps">'+fmtN(r.dps)+'</td><td class="num">'+int(r.deaths)+'</td></tr>';});
- var scTot=d.rows.reduce(function(s2,r){return s2+num(r.sc);},0);
+ if(showSc&&d.sc>0){var scPct=d.total?d.sc*100/d.total:0;
+  var scBar=max>0?Math.max(0,Math.min(100,d.sc*100/max)):0;
+  h+='<tr class="skillchain"><td class="parse" style="color:'+parseColor(scPct)+'">'+Math.round(scPct)+
+   '</td><td>Skillchain</td><td class="amt"><span class="pct">'+scPct.toFixed(2)+
+   '%</span><span class="barwrap"><span class="bar" style="width:'+scBar+
+   '%;background:#e8d44d"></span></span>'+fmtAmt(d.sc)+
+   '</td><td class="num">'+fmtN(d.sc)+(d.scCount?' x'+int(d.scCount):'')+
+   '</td><td class="num">—</td><td class="dps">'+fmtN(d.sc/d.dur)+
+   '</td><td class="num">—</td></tr>';}
  h+='<tr class="total"><td class="parse" style="color:#e8d44d">100</td><td>Total</td><td class="amt"><span class="pct">100%</span>'+fmtAmt(d.total)+
-  '</td>'+(showSc?'<td class="num">'+fmtN(scTot)+'</td>':'')+'<td class="num">'+int(d.dur)+'s</td><td class="dps">'+fmtN(d.total/d.dur)+'</td><td></td></tr></tbody></table>';
- return h;}
+  '</td>'+(showSc?'<td class="num">'+fmtN(d.sc)+(d.scCount?' x'+int(d.scCount):'')+'</td>':'')+'<td class="num">'+int(d.dur)+'s</td><td class="dps">'+fmtN(d.total/d.dur)+'</td><td></td></tr></tbody></table>';
+ return h+(showSc?'<p class="note">Personal DPS excludes skillchains. Skillchain damage is its own row above; SC closed shows how much each player closed (amount x count), but that damage is not credited to them. Personal + Skillchain = Total, so the table reconciles - unlike parsers that credit skillchain damage to the closer.</p>':'');}
 function deathsHtml(F){F=obj(F);
  var h='<table><thead><tr><th>Time</th><th>Name</th><th>Cause</th><th>Death recap (last 15s)</th></tr></thead><tbody>';
  if(!arr(F.deaths).length)h+='<tr><td colspan="4">No deaths. Clean.</td></tr>';
@@ -772,13 +798,19 @@ function deathsHtml(F){F=obj(F);
    :'<span class="note">no recap recorded</span>')+'</td></tr>';});
  return h+'</tbody></table>';}
 function normalizeSc(F){
- // Pre-v1.10.8 uploads credited the same skillchain to every
- // participant (Darksyn 35,337 x4 + Rygor 30,626 x3 = one set
- // of chains counted twice, total 217k). Remove duplicate SC
- // events (same amount within 2s) from the duplicate holder's
- // dealt/SC/parse/buckets for display. New uploads have no
- // duplicates, so this is a no-op there. All amounts coerced:
- // a crafted fight.json cannot smuggle strings into the math.
+ // Skillchain separation for display. First the existing
+ // dedupe: pre-v1.10.8 uploads credited the same skillchain to
+ // every participant (Darksyn 35,337 x4 + Rygor 30,626 x3 = one
+ // set of chains counted twice, total 217k) - remove duplicate
+ // SC events (same amount within 2s) from the duplicate
+ // holder's dealt/SC/parse/buckets. Then, old uploads (no
+ // sc_separate) counted SC inside dealt, so subtract each
+ // player's remaining sc_damage from dealt (floor 0): dealt is
+ // personal damage, SC shows as its own row. New uploads set
+ // sc_separate:true with dealt already personal and sc_damage
+ // = SC closed per player (+ top-level party total), so no
+ // subtraction there. All amounts coerced: a crafted
+ // fight.json cannot smuggle strings into the math.
  if(!F||typeof F!='object'||F._scNorm)return F;F._scNorm=1;
  var seen=[],dups=[];
  arr(F.events).forEach(function(ev){ev=obj(ev);
@@ -798,6 +830,9 @@ function normalizeSc(F){
   var b=arr(p.dealt_b),at=int(ev.at);
   for(var s=Math.max(0,at-1);s<=at+1;s++){
    if(num(b[s])>=ev.amt){b[s]=num(b[s])-ev.amt;break;}}});
+ if(F.sc_separate!==true)arr(F.party).forEach(function(p){
+  if(p&&typeof p=='object')
+   p.dealt=Math.max(0,num(p.dealt)-Math.max(0,num(p.sc_damage)));});
  return F;}
 function wsRows(F){
  // v1.10.8 ws_all: every friendly's WS. Older uploads only
@@ -966,12 +1001,12 @@ function compareWith(o){
   var tb=[];for(var s=0;s<oDur;s++){var v=0;
    arr(o.party).forEach(function(p){v+=num(arr(obj(p).dealt_b)[s]);});tb.push(v);}
   cmpFight={data:o,total_b:tb};
-  var curTot=0;arr(F.party).forEach(function(p){curTot+=num(obj(p).dealt);});
-  var cmpTot=0;arr(o.party).forEach(function(p){cmpTot+=num(obj(p).dealt);});
+  var curTot=scTotalOf(F);arr(F.party).forEach(function(p){curTot+=num(obj(p).dealt);});
+  var cmpTot=scTotalOf(o);arr(o.party).forEach(function(p){cmpTot+=num(obj(p).dealt);});
   var h='<p>Kill speed: this '+fmtT(fDur)+' ('+fmtN(curTot/fDur)+
    ' DPS) vs compare '+fmtT(oDur)+' ('+fmtN(cmpTot/oDur)+' DPS), delta '+
    int(fDur-oDur)+'s. White dashed = compare total (Damage Done tab).</p>';
-  h+='<table><thead><tr><th>Name</th><th>This DPS</th><th>Compare DPS</th><th>Delta</th></tr></thead><tbody>';
+  h+='<table><thead><tr><th>Name</th><th>This personal DPS</th><th>Compare personal DPS</th><th>Delta</th></tr></thead><tbody>';
   var byName={};arr(o.party).forEach(function(p){byName[obj(p).name]=obj(p);});
   arr(F.party).forEach(function(p){p=obj(p);var c=byName[p.name];
    var a=num(p.dealt)/fDur,b=c?num(c.dealt)/oDur:0;
@@ -990,14 +1025,14 @@ function compareBestKill(){
   if(!data||!data.fight)throw new Error('best kill fight not found on receiver');
   compareWith(data.fight);
   var st2=document.getElementById('beststatus');
-  if(st2)st2.textContent='Compared vs best other kill: '+(m.player||'Unknown')+' '+fmtT(m.duration)+' ('+fmtN(dpsOf(m))+' DPS).';
+  if(st2)st2.textContent='Compared vs best other kill: '+(m.player||'Unknown')+' '+fmtT(m.duration)+' ('+fmtN(dpsOf(m))+' personal DPS).';
  }).catch(function(e){var st2=document.getElementById('beststatus');if(st2)st2.textContent=e.message;});}
 var FIGHT_TABS=[['dealt','Damage Done'],['taken','Damage Taken'],['healed','Healing'],
  ['deaths','Deaths'],['buffs','Buffs'],['ws','WS'],['parse','Parse'],
  ['timeline','Timeline'],['compare','Compare']];
 function renderFight(F,m){
  normalizeSc(F);curFight=F;curMeta=m||null;curTab='dealt';shownLines={};cmpFight=null;tlFilter='all';
- var _tot=0;arr(obj(F).party).forEach(function(p){_tot+=num(obj(p).dealt);});
+ var _tot=scTotalOf(F);arr(obj(F).party).forEach(function(p){_tot+=num(obj(p).dealt);});
  var _sub=document.getElementById('fightSub');
  if(_sub)_sub.innerHTML+=' · normalized total '+fmtN(_tot/Math.max(1,num(obj(F).duration)||1))+' DPS';
  var h='<nav class="tabs" id="fightTabs">'+FIGHT_TABS.map(function(t){

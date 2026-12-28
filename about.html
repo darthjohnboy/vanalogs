@@ -48,6 +48,7 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 <div class="panel">
 <h2>What this is</h2>
 <p>BattleCoach is a Windower addon for Final Fantasy XI that logs your fights, coaches you live (dispel / silence / stun / hate callouts), and uploads important fights here as FFLogs-style reports: per-second DPS graphs, party damage tables, buff uptime, boss HP% and mechanic timelines, plus Exemplar session summaries.</p>
+<p><b>Skillchains are separate:</b> personal DPS excludes skillchain damage. Fight reports show Skillchain as its own row ("SC closed" shows who closed each chain, amount x count, without crediting it to them), and personal + Skillchain = Total so the table reconciles. That differs from parsers that credit skillchain damage to the closer. Rankings use personal DPS; older entries without it fall back to total DPS and may include skillchains until the receiver is redeployed/backfilled.</p>
 <p>Categories: Ambuscade, Dynamis Divergence, Geas Fete, High Tier BF, Limbus, Master Trials, Odyssey, Omen, Sortie, Exemplar.</p>
 <h2>Built with AI, tested in game</h2>
 <p>BattleCoach and this site were built by Bruno, an AI assistant, at Darthjohnboy's direction — he doesn't claim to have coded it. Features are tested live in game before they're called done, and the addon code is public on <a href="https://github.com/darthjohnboy/battlecoach" target="_blank" rel="noopener">GitHub</a> for anyone to audit.</p>

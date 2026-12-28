@@ -123,6 +123,23 @@ the delete modal on the board/charts page, with an opt-in
 - About page shows the tagline, privacy note (incl. signup data),
   and 7-day removal SLA.
 
+## Skillchain separation
+
+Personal DPS excludes skillchain damage. New fight JSON sets
+`sc_separate:true`: party `dealt` is personal damage, per-player
+`sc_damage`/`sc_count` is skillchains closed, and top-level
+`sc_damage` is the party skillchain total. Old uploads counted
+skillchains inside `dealt`; the site dedupes double-credited
+chains first, then subtracts each player's `sc_damage` from
+`dealt` (floor 0) for display. Damage tables show personal rows
+plus a Skillchain pseudo-row, an "SC closed" column (amount x
+count), shares of personal + skillchain, and Total = personal +
+skillchain, so totals reconcile — unlike parsers that credit
+skillchain damage to the closer. Rankings / % of best use meta
+`personal_dps` when present, else `total_dps` (older rankings
+may include skillchains until the receiver is
+redeployed/backfilled).
+
 ## Deep links
 
 Both the board (`index.html`) and charts (`charts.html`) accept the
