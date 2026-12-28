@@ -138,5 +138,9 @@ same hash routes, so links can be shared and bookmarked:
   `#fight=<id>&player=Name` highlights that player in the report
 
 "Copy link" buttons on the fight view and player rows copy the
-absolute URL. Back/forward works via `hashchange`; an unknown
+absolute URL. Player names are clickable everywhere they appear
+(rankings, fight list, party tables, buffs, deaths, WS, parse,
+timeline party actors, compare, chart legend) and open that
+character's page — from charts they link to
+`index.html#player=<name>`. Back/forward works via `hashchange`; an unknown
 fight/player/category shows a message and leaves the page usable.

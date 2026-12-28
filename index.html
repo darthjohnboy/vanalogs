@@ -42,7 +42,8 @@ tr:hover td{background:#121926}
 .parse{font-weight:700;text-align:center}
 .job{color:#7ec8f7;font-weight:600;white-space:nowrap}
 .charlink{cursor:pointer;color:#fff;font-weight:700;text-decoration:none}
-.charlink:hover{text-decoration:underline}
+.charlink:hover{text-decoration:underline;color:#7ec8f7}
+.legend .charlink{font-weight:400}
 .catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
 .catcard{background:#10151d;border:1px solid #232d3a;border-radius:6px;padding:14px;cursor:pointer;text-align:left;color:#dde3ea;font-size:15px}
 .catcard:hover{border-color:#7ec8f7}
@@ -349,6 +350,26 @@ function copyDeepLink(r,btn){
 function copyBtn(r,label){
  return ' <button class="copylink" data-copyroute="'+esc(buildRoute(r))+
   '" title="Copy a link to this '+(label||'view')+'">Copy link</button>';}
+/* Player name -> that character's page (#player=<name as served>,
+   so obscured players link by their Player-XXXX alias). Name is
+   encodeURIComponent'd in the href and esc()'d as text/attribute;
+   empty name renders as plain 'Unknown'. Optional color keeps a
+   chart series colour (internal COLORS values only). */
+function playerLink(name,label,color){
+ var n=name==null?'':String(name);
+ if(!n)return esc(label==null?'Unknown':label);
+ return '<a class="charlink" href="'+esc(buildRoute({player:n}))+
+  '" data-char="'+esc(n)+'" title="View '+esc(n)+'\'s character page"'+
+  (color?' style="color:'+color+'"':'')+'>'+
+  esc(label==null?n:label)+'</a>';}
+function partyNameSet(F){var set={};
+ arr(obj(F).party).forEach(function(p){p=obj(p);
+  if(p.name!=null&&String(p.name))set[String(p.name)]=1;});
+ return set;}
+/* Timeline 'who' may be the enemy; link only party members. */
+function actorLink(who,partySet){
+ var n=who==null?'':String(who);
+ return (n&&partySet&&partySet[n])?playerLink(n):esc(n);}
 function applyRoute(){
  if(!_routeReady)return;
  var r=parseRoute(location.hash), msgs=[];
@@ -439,8 +460,8 @@ function fillFilters(){
   var inCat=deduped.filter(function(r){return metaCat(r.m)==c;});
   var best=(c=='Other'||c=='Exemplar')?null:inCat.slice()
    .sort(function(a,b){return dpsOf(b.m)-dpsOf(a.m);})[0];
-  return '<button class="catcard" data-cat="'+esc(c)+'"><b>'+esc(c)+'</b>'+
-   inCat.length+' fight(s)'+(best?'<br><span class="note">Top: '+esc(best.m.player||'')+' · '+fmtN(dpsOf(best.m))+' DPS</span>':'')+'</button>';}).join('');
+  return '<div class="catcard" data-cat="'+esc(c)+'" role="button" tabindex="0"><b>'+esc(c)+'</b>'+
+   inCat.length+' fight(s)'+(best?'<br><span class="note">Top: '+playerLink(best.m.player)+' · '+fmtN(dpsOf(best.m))+' DPS</span>':'')+'</div>';}).join('');
 }
 function filtered(){
  var srv=document.getElementById('fServer').value;
@@ -486,7 +507,7 @@ function renderBoard(){
    '<th class="num">Total DPS</th><th class="num hide">Kill</th><th class="hide">When</th><th></th></tr></thead><tbody>'+
    rowsR.map(function(r){var m=r.m;
     var pct=pctOfBest(m,'dps',bestR);
-    return '<tr'+(routePlayer&&m.player==routePlayer?' class="hl"':'')+'><td><a class="charlink" data-char="'+esc(m.player||'')+'">'+esc(m.player||'Unknown')+'</a>'+copyBtn({player:String(m.player||'')},'player')+
+    return '<tr'+(routePlayer&&m.player==routePlayer?' class="hl"':'')+'><td>'+playerLink(m.player)+''+copyBtn({player:String(m.player||'')},'player')+
      '<br><span class="note">'+esc(serverOf(m))+'</span>'+
      (m.session?'<br><span class="dps">[SESSION]</span> <span class="note">kills '+fmtN(m.kills)+' · '+fmtN(m.kills_per_hour)+'/hr · EP '+fmtN(m.ep_per_hour)+'/hr</span>':'')+
      (m.zone?'<br><span class="note">'+esc(m.zone)+'</span>':'')+'</td>'+
@@ -542,7 +563,7 @@ function renderBoard(){
   h+=g.rows.map(function(r,idx){var m=r.m;
    var pct=pctOfBest(m,metric=='kill'?'kill':'dps',best);
    return '<tr'+(routePlayer&&m.player==routePlayer?' class="hl"':'')+'><td>'+(idx+1)+'</td>'+
-    '<td><a class="charlink" data-char="'+esc(m.player||'')+'">'+esc(m.player||'Unknown')+'</a>'+copyBtn({player:String(m.player||'')},'player')+
+    '<td>'+playerLink(m.player)+''+copyBtn({player:String(m.player||'')},'player')+
     '<br><span class="note">'+esc(serverOf(m))+'</span>'+
     (m.session?'<br><span class="dps">[SESSION]</span> <span class="note">kills '+fmtN(m.kills)+' · '+fmtN(m.kills_per_hour)+'/hr · EP '+fmtN(m.ep_per_hour)+'/hr</span>':'')+
     (m.zone?'<br><span class="note">'+esc(m.zone)+'</span>':'')+'</td>'+
@@ -562,10 +583,16 @@ function renderBoard(){
    routePlayer=document.getElementById('fPlayer').value;
    setRoute(currentBoardRoute());}});});
 document.getElementById('catgrid').addEventListener('click',function(e){
+ if(e.target.closest('[data-char]'))return;
  var b=e.target.closest('[data-cat]');if(!b)return;
  document.getElementById('fCategory').value=b.dataset.cat;renderBoard();
  setRoute(currentBoardRoute());
  window.scrollTo(0,0);});
+document.getElementById('catgrid').addEventListener('keydown',function(e){
+ if(e.key!='Enter'&&e.key!=' ')return;
+ var b=e.target.closest&&e.target.closest('[data-cat]');
+ if(!b||e.target.closest('[data-char]'))return;
+ e.preventDefault();b.click();});
 
 /* ---------- characters ---------- */
 function renderCharacters(){
@@ -578,14 +605,18 @@ function renderCharacters(){
   .sort(function(a,b){return b.best-a.best;});
  document.getElementById('charList').innerHTML=list.length?
   '<table><thead><tr><th>Character</th><th>Server</th><th>Jobs</th><th class="num">Fights</th><th class="num">Best total DPS</th><th class="hide">Categories</th></tr></thead><tbody>'+
-  list.map(function(c){return '<tr'+(routePlayer&&c.name==routePlayer?' class="hl"':'')+'><td><a class="charlink" data-char="'+esc(c.name)+'">'+esc(c.name)+'</a>'+copyBtn({player:c.name},'player')+'</td>'+
+  list.map(function(c){return '<tr'+(routePlayer&&c.name==routePlayer?' class="hl"':'')+'><td>'+playerLink(c.name)+''+copyBtn({player:c.name},'player')+'</td>'+
    '<td>'+esc(c.server)+'</td><td class="job">'+esc(Object.keys(c.jobs).sort().join(' ')||'—')+'</td>'+
    '<td class="num">'+c.fights+'</td><td class="num dps">'+(c.best?fmtN(c.best):'—')+'</td>'+
    '<td class="hide note">'+esc(Object.keys(c.cats).join(', '))+'</td></tr>';}).join('')+'</tbody></table>'
   :'<p class="note">No characters yet.</p>';}
 function renderCharPage(name,jobFilter){
  var mine=metas.map(function(m,i){return{m:m,i:i};}).filter(function(r){return r.m.player==name;});
- if(!mine.length){document.getElementById('charPage').innerHTML='';return;}
+ if(!mine.length){document.getElementById('charPage').innerHTML=
+   '<div class="panel"><h2>'+playerLink(name)+'</h2><p class="note">'+
+   'No uploaded fights for this player yet (name as served; obscured '+
+   'players use their Player-XXXX alias). They may only appear in '+
+   'other players\' logs so far.</p></div>';return;}
  var jobs={};mine.forEach(function(r){metaJobs(r.m).forEach(function(j){jobs[j]=1;});});
  var shown=mine.filter(function(r){return !jobFilter||metaJobs(r.m).indexOf(jobFilter)>=0;})
   .sort(function(a,b){return String(b.m.uploaded_at||'').localeCompare(String(a.m.uploaded_at||''));});
@@ -593,7 +624,7 @@ function renderCharPage(name,jobFilter){
  mine.forEach(function(r){var c=metaCat(r.m);
   if(isTrashCat(r.m))return;
   if(!bestByCat[c]||dpsOf(r.m)>dpsOf(bestByCat[c].m))bestByCat[c]=r;});
- var h='<div class="panel"><h2>'+esc(name)+copyBtn({player:name},'player')+'</h2><p class="sub">'+esc(serverOf(mine[0].m))+
+ var h='<div class="panel"><h2>'+playerLink(name)+copyBtn({player:name},'player')+'</h2><p class="sub">'+esc(serverOf(mine[0].m))+
   ' · '+mine.length+' uploaded fight(s)'+(sampleMode?' · SAMPLE DATA':'')+'</p>'+
   '<p><label class="note">Job played <select id="charJob"><option value="">All jobs</option>'+
   Object.keys(jobs).sort().map(function(j){
@@ -633,9 +664,9 @@ function openFight(i){
  var m=metas[i];if(!m)return;
  show('fight');
  document.getElementById('fightTitle').textContent=(m.target||'View Fight')+(diffOf(m)?' ['+diffOf(m)+']':'');
- document.getElementById('fightSub').textContent=metaCat(m)+(diffOf(m)?' '+diffOf(m)+' - '+DIFF_LABEL[diffOf(m)]:'')+' · '+(m.zone?m.zone+' · ':'')+
-  'uploaded by '+(m.player||'Unknown')+(jobLabel(m)?' ('+jobLabel(m)+')':'')+' · '+when(m)+
-  ' · kill '+fmtT(durOf(m))+' · total '+fmtN(dpsOf(m))+' DPS';
+ document.getElementById('fightSub').innerHTML=esc(metaCat(m)+(diffOf(m)?' '+diffOf(m)+' - '+DIFF_LABEL[diffOf(m)]:'')+' · '+(m.zone?m.zone+' · ':'')+
+  'uploaded by ')+playerLink(m.player)+esc((jobLabel(m)?' ('+jobLabel(m)+')':'')+' · '+when(m)+
+  ' · kill '+fmtT(durOf(m))+' · total '+fmtN(dpsOf(m))+' DPS');
  document.getElementById('fightDelete').innerHTML=
   copyBtn({fight:String(m.id),player:routePlayer||undefined},'fight')+deleteBtn(i);
  setRoute({fight:String(m.id),player:routePlayer||undefined});
@@ -662,7 +693,7 @@ function parseHtml(F){
  var h='<p class="note">Per-player parse stats. Classification adapted from Parse v1.64 by Flippant (BSD 3-Clause). Ability tally is per target hit. Multi = swings per round by hand; killing blow truncates a round.</p>';
  party.forEach(function(p){p=obj(p);
   var pr=obj(p.parse),m=obj(pr.melee),r=obj(pr.ranged),d=obj(pr.defense);
-  h+='<h3>'+esc(p.name)+(p.job?' <span class="note">'+esc(jobLabel(p))+'</span>':'')+'</h3>';
+  h+='<h3>'+playerLink(p.name)+(p.job?' <span class="note">'+esc(jobLabel(p))+'</span>':'')+'</h3>';
   h+='<table><thead><tr><th>Stat</th><th>Melee</th><th>Ranged</th></tr></thead><tbody>'+
    '<tr><td>Accuracy</td><td>'+pc(m.hit,num(m.hit)+num(m.miss))+' ('+int(m.hit)+'/'+int(num(m.hit)+num(m.miss))+')</td><td>'+pc(r.hit,num(r.hit)+num(r.miss))+' ('+int(r.hit)+'/'+int(num(r.hit)+num(r.miss))+')</td></tr>'+
    '<tr><td>Crit rate</td><td>'+pc(m.crit,m.hit)+' ('+int(m.crit)+')</td><td>'+pc(r.crit,r.hit)+' ('+int(r.crit)+')</td></tr>'+
@@ -723,7 +754,7 @@ function tableHtml(F,metric,unit){
  var h='<table><thead><tr><th>Share %</th><th>Name</th><th class="amt">Amount</th>'+(showSc?'<th>Skillchain</th>':'')+'<th>Active</th><th>'+esc(unit)+'</th><th>Deaths</th></tr></thead><tbody>';
  d.rows.forEach(function(r){
   var bar=max>0?Math.max(0,Math.min(100,r.amount*100/max)):0;
-  h+='<tr'+(typeof routePlayer!='undefined'&&routePlayer&&r.name==routePlayer?' class="hl"':'')+'><td class="parse" style="color:'+parseColor(r.pct)+'">'+Math.round(num(r.pct))+'</td><td style="color:'+r.color+'">'+esc(r.name)+(r.job?' <span class="note">'+esc(jobLabel(r))+'</span>':'')+
+  h+='<tr'+(typeof routePlayer!='undefined'&&routePlayer&&r.name==routePlayer?' class="hl"':'')+'><td class="parse" style="color:'+parseColor(r.pct)+'">'+Math.round(num(r.pct))+'</td><td style="color:'+r.color+'">'+playerLink(r.name,null,r.color)+(r.job?' <span class="note">'+esc(jobLabel(r))+'</span>':'')+
   '</td><td class="amt"><span class="pct">'+num(r.pct).toFixed(2)+'%</span><span class="barwrap"><span class="bar" style="width:'+
   bar+'%;background:'+r.color+'"></span></span>'+fmtAmt(r.amount)+
   '</td>'+(showSc?'<td class="num">'+(r.sc?fmtN(r.sc)+(r.scCount?' x'+int(r.scCount):''):'—')+'</td>':'')+
@@ -736,7 +767,7 @@ function deathsHtml(F){F=obj(F);
  var h='<table><thead><tr><th>Time</th><th>Name</th><th>Cause</th><th>Death recap (last 15s)</th></tr></thead><tbody>';
  if(!arr(F.deaths).length)h+='<tr><td colspan="4">No deaths. Clean.</td></tr>';
  arr(F.deaths).forEach(function(d){d=obj(d);
-  h+='<tr><td>'+esc(d.at)+'</td><td>'+esc(d.name)+'</td><td>'+esc(d.cause)+'</td><td>'+
+  h+='<tr><td>'+esc(d.at)+'</td><td>'+playerLink(d.name)+'</td><td>'+esc(d.cause)+'</td><td>'+
   (arr(d.recap).length?arr(d.recap).map(function(x){return esc(x);}).join('<br>')
    :'<span class="note">no recap recorded</span>')+'</td></tr>';});
  return h+'</tbody></table>';}
@@ -813,7 +844,7 @@ function wsHtml(F){F=obj(F||window.F);
   if(any.length){
    var fh='<p class="note">No per-WS rows in this upload; weapon skill totals from parse data (TP not captured):</p>';
    any.forEach(function(p){p=obj(p);var ws=obj(obj(p.parse).ws);
-    fh+='<h3>'+esc(p.name)+'</h3><p>WS x'+int(ws.tally)+
+    fh+='<h3>'+playerLink(p.name)+'</h3><p>WS x'+int(ws.tally)+
      ' &middot; total '+fmtN(ws.damage)+' dmg &middot; misses '+int(ws.miss)+'</p>';
     fh+='<table><thead><tr><th>WS</th><th>Uses</th><th>Damage</th><th>Avg</th><th>Max</th><th>Miss</th></tr></thead><tbody>';
     Object.keys(obj(ws.abilities)).map(function(k){return{name:k,a:obj(ws.abilities[k])};})
@@ -826,14 +857,14 @@ function wsHtml(F){F=obj(F||window.F);
    return fh;}
   return '<p class="note">No weapon skills recorded in this fight.</p>';}
  var h='';
- if(num(e.count))h+='<p>'+esc((obj(F.self_job).name)||F.uploader||'Uploader')+
+ if(num(e.count))h+='<p>'+playerLink((obj(F.self_job).name)||F.uploader,'Uploader')+
   ': WS x'+int(e.count)+' &middot; avg '+fmtN(e.avg_dmg)+' dmg &middot; <b>'+
   fmtN(e.dmg_per_1000tp)+' dmg/1000 TP</b> &middot; avg TP '+fmtN(e.avg_tp)+
   ' &middot; misses '+int(e.misses)+' &middot; held 2000+ TP x'+int(e.held_2000)+'</p>';
  h+='<p class="note">All party weapon skills. TP is only observable for the recording character.</p>';
  h+='<table><thead><tr><th>At</th><th>Who</th><th>WS</th><th>Damage</th><th>SC</th><th>TP</th><th>dmg/1000TP</th><th>Interval</th></tr></thead><tbody>';
  rows.forEach(function(w){
-  h+='<tr><td>'+fmtT(w.at)+'</td><td>'+esc(w.who||'')+'</td><td>'+esc(w.name)+(w.miss?' MISS':'')+
+  h+='<tr><td>'+fmtT(w.at)+'</td><td>'+playerLink(w.who,'')+'</td><td>'+esc(w.name)+(w.miss?' MISS':'')+
   '</td><td class="num">'+fmtN(w.dmg)+'</td><td class="num">'+fmtN(w.sc)+
   '</td><td class="num">'+(w.tp?fmtN(w.tp):'-')+'</td><td class="num">'+
   (w.tp?fmtN((w.dmg+w.sc)/(w.tp/1000)):'-')+'</td><td class="num">'+
@@ -850,7 +881,7 @@ function buffsHtml(F){F=obj(F);
   var bs=Object.keys(obj(map)).map(function(k){return{name:k,secs:num(map[k])};})
    .sort(function(a,b){return b.secs-a.secs;});
   if(!bs.length)return '';
-  var t='<h3>'+esc(who)+'</h3><table><thead><tr><th>Buff</th><th class="amt">Uptime</th></tr></thead><tbody>';
+  var t='<h3>'+(who=='You'?playerLink(F.uploader,'You'):playerLink(who))+'</h3><table><thead><tr><th>Buff</th><th class="amt">Uptime</th></tr></thead><tbody>';
   bs.forEach(function(b){var p=Math.max(0,Math.min(100,b.secs*100/dur));
    t+='<tr><td>'+esc(b.name)+'</td><td class="amt"><span class="pct">'+p.toFixed(1)+
    '%</span><span class="barwrap"><span class="bar" style="width:'+p+'%;background:'+color+'"></span></span>'+
@@ -883,12 +914,12 @@ function timelineHtml(F){F=obj(F);
   h+='</tbody></table>';}
  h+='<h3>Idle gaps per player (5s+ no damage)</h3><table><thead><tr><th>Name</th><th>Gaps</th></tr></thead><tbody>';
  arr(F.party).forEach(function(p){p=obj(p);var g=idleGaps(F,p);
-  h+='<tr><td>'+esc(p.name)+'</td><td>'+(g.length?g.join(', '):'none')+'</td></tr>';});
+  h+='<tr><td>'+playerLink(p.name)+'</td><td>'+(g.length?g.join(', '):'none')+'</td></tr>';});
  h+='</tbody></table><h3>Mechanic timeline</h3><p>'+
   ['all','mechanic','ws','ja','skillchain','death','spike'].map(function(k){
    return '<button class="btn ghost" data-tl="'+k+'"'+(tlFilter==k?' style="color:#fff;border-color:#7ec8f7"':'')+'>'+k+'</button>';}).join(' ')+'</p>'+
   '<table><thead><tr><th>At</th><th>Kind</th><th>Who</th><th>Detail</th><th>Amount</th></tr></thead><tbody>';
- var seenSc={},shown=0;
+ var seenSc={},shown=0,partySet=partyNameSet(F);
  arr(F.events).filter(function(ev){return tlFilter=='all'||obj(ev).kind==tlFilter;}).forEach(function(ev){ev=obj(ev);
   var amt=num(ev.amt),at=num(ev.at);
   if(ev.kind=='skillchain'){
@@ -901,7 +932,9 @@ function timelineHtml(F){F=obj(F);
      ['Light','Darkness','Gravitation','Fragmentation','Distortion','Fusion','Compression','Liquefaction','Induration','Reverberation','Transfixion','Scission','Detonation','Impaction','Radiance','Umbra'].indexOf(detail)<0)
    detail='closed by '+detail;
   shown++;
-  h+='<tr><td>'+fmtT(at)+'</td><td>'+esc(ev.kind)+'</td><td>'+esc(ev.who)+'</td><td>'+esc(detail)+'</td><td class="num">'+(amt?fmtN(amt):'')+'</td></tr>';});
+  var detailHtml=detail.indexOf('closed by ')==0?
+   'closed by '+playerLink(detail.slice(10)):esc(detail);
+  h+='<tr><td>'+fmtT(at)+'</td><td>'+esc(ev.kind)+'</td><td>'+actorLink(ev.who,partySet)+'</td><td>'+detailHtml+'</td><td class="num">'+(amt?fmtN(amt):'')+'</td></tr>';});
  if(!shown)h+='<tr><td colspan="5">No timeline events recorded.</td></tr>';
  return h+'</tbody></table>';}
 function compareHtml(F){
@@ -942,7 +975,7 @@ function compareWith(o){
   var byName={};arr(o.party).forEach(function(p){byName[obj(p).name]=obj(p);});
   arr(F.party).forEach(function(p){p=obj(p);var c=byName[p.name];
    var a=num(p.dealt)/fDur,b=c?num(c.dealt)/oDur:0;
-   h+='<tr><td>'+esc(p.name)+'</td><td class="num">'+fmtN(a)+'</td><td class="num">'+(c?fmtN(b):'-')+
+   h+='<tr><td>'+playerLink(p.name)+'</td><td class="num">'+fmtN(a)+'</td><td class="num">'+(c?fmtN(b):'-')+
     '</td><td class="num">'+(c?fmtN(a-b):'-')+'</td></tr>';});
   if(out)out.innerHTML=h+'</tbody></table>';
   if(curTab=='dealt')drawGraph();
@@ -966,7 +999,7 @@ function renderFight(F,m){
  normalizeSc(F);curFight=F;curMeta=m||null;curTab='dealt';shownLines={};cmpFight=null;tlFilter='all';
  var _tot=0;arr(obj(F).party).forEach(function(p){_tot+=num(obj(p).dealt);});
  var _sub=document.getElementById('fightSub');
- if(_sub)_sub.textContent+=' · normalized total '+fmtN(_tot/Math.max(1,num(obj(F).duration)||1))+' DPS';
+ if(_sub)_sub.innerHTML+=' · normalized total '+fmtN(_tot/Math.max(1,num(obj(F).duration)||1))+' DPS';
  var h='<nav class="tabs" id="fightTabs">'+FIGHT_TABS.map(function(t){
    return '<button data-ft="'+t[0]+'"'+(t[0]==curTab?' class="on"':'')+'>'+t[1]+'</button>';}).join('')+'</nav>'+
   '<div id="graphwrap"><div class="legend" id="legend"></div>'+
@@ -1027,9 +1060,13 @@ function drawGraph(){
  var legend=document.getElementById('legend');
  legend.innerHTML=series.map(function(sr){
   var on=shownLines[metric+':'+sr.name];
+  var isPlayer=sr.name!='Total'&&sr.name!='Compare'&&!sr.boss;
   return '<span data-line="'+esc(sr.name)+'" style="color:'+(on?sr.color:'#666')+'">'+
-   '<span class="dash" style="background:'+(on?sr.color:'#444')+'"></span>'+esc(sr.name)+'</span>';}).join('');
- legend.onclick=function(e){var el=e.target.closest('[data-line]');if(!el)return;
+   '<span class="dash" style="background:'+(on?sr.color:'#444')+'"></span>'+
+   (isPlayer?playerLink(sr.name,null,on?sr.color:'#666'):esc(sr.name))+'</span>';}).join('');
+ legend.onclick=function(e){
+  if(e.target.closest&&e.target.closest('a'))return;
+  var el=e.target.closest('[data-line]');if(!el)return;
   var k=metric+':'+el.dataset.line;shownLines[k]=!shownLines[k];drawGraph();};
  var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
  var W=cv.width,H=cv.height,padL=56,padR=52,padT=12,padB=26;
