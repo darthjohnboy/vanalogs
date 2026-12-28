@@ -142,7 +142,7 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 <ul>
 <li><b>Save it now — the key is shown once.</b> This page does not store it, and checking again will not show it a second time.</li>
 <li><b>Never share your key.</b> It authorizes uploading logs as your character. It cannot delete logs (deleting needs the separate admin DELETE_KEY).</li>
-<li>Save the ready-made config below as <code>Windower/addons/battlecoach/data/upload_config.json</code> (the folder keeps its legacy <code>battlecoach</code> name for compatibility) — it already contains your character, this site's receiver address and your key in the <code>keys</code> map.</li>
+<li>Unzip VanaLogs v1.13.1 to <code>Windower/addons/vanalogs/</code> (addon files, including the <code>Upload-VanaLogs.ps1</code> helper, directly in that folder), then save the ready-made config below as <code>Windower/addons/vanalogs/data/upload_config.json</code> — it already contains your character, this site's receiver address and your key in the <code>keys</code> map. In game: <code>//lua load vanalogs</code>, then <code>//vana upload auto on</code> (<code>//coach</code> works as an alias for <code>//vana</code>).</li>
 </ul>
 <pre id="configSnippet"></pre>
 </div>
@@ -356,7 +356,7 @@ function downloadConfig(){
  var a=document.createElement('a');a.href=URL.createObjectURL(blob);
  a.download='upload_config.json';document.body.appendChild(a);a.click();
  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
- setMsg('copyKeyMsg','Config downloaded — save it as Windower/addons/battlecoach/data/upload_config.json','ok');
+ setMsg('copyKeyMsg','Config downloaded — save it as Windower/addons/vanalogs/data/upload_config.json','ok');
 }
 
 /* ---------- 3. admin ---------- */

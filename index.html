@@ -104,7 +104,7 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 <label>Content<select id="fCategory"></select></label>
 <label>Job<select id="fJob"><option value="">All jobs</option></select></label>
 <label>Player<select id="fPlayer"><option value="">All players</option></select></label>
-<label>Difficulty<select id="fDiff" title="HTMB/Ambuscade difficulty tag (//coach diff ve|e|n|d|vd)"><option value="">All difficulties</option><option value="VE">VE - Very Easy</option><option value="E">E - Easy</option><option value="N">N - Normal</option><option value="D">D - Difficult</option><option value="VD">VD - Very Difficult</option><option value="none">Untagged</option></select></label>
+<label>Difficulty<select id="fDiff" title="HTMB/Ambuscade difficulty tag (//vana diff ve|e|n|d|vd)"><option value="">All difficulties</option><option value="VE">VE - Very Easy</option><option value="E">E - Easy</option><option value="N">N - Normal</option><option value="D">D - Difficult</option><option value="VD">VD - Very Difficult</option><option value="none">Untagged</option></select></label>
 <label>Search<input id="fSearch" type="search" placeholder="target / zone / player"></label>
 <label>Rank by<select id="fMetric">
 <option value="dps">Personal DPS</option>
@@ -149,17 +149,17 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 <p class="sub">Uploading is invite-only for now: keys are issued manually so the log list stays clean while we shake out bugs. Viewing is public.</p>
 <div class="steps">
 <div class="step"><div class="n">1</div><h3>Request an upload key</h3><p class="note">Sign up on the <a href="signup.html">signup page</a>: submit your character + server, save the one-time retrieval code it shows you, and check back there once Darthjohnboy approves you to reveal your upload key (approval is still manual during beta). Prefer to ask by hand? Fill in the form below, copy the request text, and send it to Darthjohnboy in game / Discord / FFXIAH instead.</p></div>
-<div class="step"><div class="n">2</div><h3>Download &amp; install the addon</h3><p class="note">Grab VanaLogs from <a href="https://github.com/darthjohnboy/battlecoach" target="_blank" rel="noopener">GitHub</a> and put it in <code>Windower/addons/battlecoach/</code> (the folder keeps its legacy <code>battlecoach</code> name for compatibility — don't rename it) — the addon files go directly in that folder, not nested in a second <code>battlecoach/</code> folder inside it. After this first install the addon auto-updates, and the upload helper updates itself too (set <code>"helper_auto_update": false</code> in your config to opt out; helpers older than 1.12.0 need that first step done by hand).</p></div>
-<div class="step"><div class="n">3</div><h3>Drop in your config</h3><p class="note">Download the config template below, replace <code>PASTE-YOUR-KEY-HERE</code> in the <code>keys</code> map (under your character name) with the upload key you were issued, make sure <code>player</code> is your exact character name, and save it as <code>Windower/addons/battlecoach/data/upload_config.json</code>. Your upload key is not a delete key and cannot delete logs — never share it.</p></div>
-<div class="step"><div class="n">4</div><h3>Load it &amp; play</h3><p class="note">In game: <code>//lua load battlecoach</code>, then <code>//coach upload auto on</code> once (<code>//vana</code> works as an alias for <code>//coach</code> everywhere below) (fresh installs default auto-upload off until your key is in). Boss/arena fights (45s+) and Exemplar sessions then auto-upload; EP trash stays local. <code>//coach upload</code> forces any fight, <code>//coach upload auto off</code> stops auto-uploads, <code>//coach category &lt;name&gt;</code> tags content, <code>//coach diff ve|e|n|d|vd</code> tags HTMB/Ambuscade difficulty manually - normally auto-detected on entry from the game's "Current difficulty level" line and announced in chat; manual tag sticks until <code>//coach diff off</code>, and untagged fights prompt once.</p></div>
+<div class="step"><div class="n">2</div><h3>Download &amp; install the addon</h3><p class="note">Grab VanaLogs v1.13.1 from <a href="https://github.com/darthjohnboy/battlecoach" target="_blank" rel="noopener">GitHub</a> and unzip it to <code>Windower/addons/vanalogs/</code> — the addon files (including the <code>Upload-VanaLogs.ps1</code> upload helper) go directly in that folder, not nested in a second <code>vanalogs/</code> folder inside it. After this first install the addon auto-updates, and the upload helper updates itself too (set <code>"helper_auto_update": false</code> in your config to opt out).</p></div>
+<div class="step"><div class="n">3</div><h3>Drop in your config</h3><p class="note">Download the config template below, replace <code>PASTE-YOUR-KEY-HERE</code> in the <code>keys</code> map (under your character name) with the upload key you were issued, make sure <code>player</code> is your exact character name, and save it as <code>Windower/addons/vanalogs/data/upload_config.json</code>. Your upload key is not a delete key and cannot delete logs — never share it.</p></div>
+<div class="step"><div class="n">4</div><h3>Load it &amp; play</h3><p class="note">In game: <code>//lua load vanalogs</code>, then <code>//vana upload auto on</code> once (<code>//coach</code> works as an alias for <code>//vana</code> everywhere below) (fresh installs default auto-upload off until your key is in). Boss/arena fights (45s+) and Exemplar sessions then auto-upload; EP trash stays local. <code>//vana upload</code> forces any fight, <code>//vana upload auto off</code> stops auto-uploads, <code>//vana category &lt;name&gt;</code> tags content, <code>//vana diff ve|e|n|d|vd</code> tags HTMB/Ambuscade difficulty manually - normally auto-detected on entry from the game's "Current difficulty level" line and announced in chat; manual tag sticks until <code>//vana diff off</code>, and untagged fights prompt once.</p></div>
 <div class="step"><div class="n">5</div><h3>Check the site</h3><p class="note">Viewing is public — no account or key needed. After a fight, open Rankings here, hit Refresh, and search your character or the target. Rankings are grouped by target + category; Other/Exemplar don't appear on the DPS board.</p></div>
 </div>
 <div class="panel">
 <h2>If your fight doesn't show up</h2>
 <ul>
-<li>Was it a boss/arena fight of 45s or more, with auto-upload on? Force it with <code>//coach upload</code> and Refresh.</li>
-<li>Check <code>data/upload_config.json</code> is in <code>addons/battlecoach/data/</code>, the placeholder key in the <code>keys</code> map was replaced, and <code>player</code> matches your character name exactly.</li>
-<li>Check the addon is loaded (<code>//lua load battlecoach</code>) and the files aren't nested in a double <code>battlecoach/battlecoach/</code> folder.</li>
+<li>Was it a boss/arena fight of 45s or more, with auto-upload on? Force it with <code>//vana upload</code> and Refresh.</li>
+<li>Check <code>data/upload_config.json</code> is in <code>addons/vanalogs/data/</code>, the placeholder key in the <code>keys</code> map was replaced, and <code>player</code> matches your character name exactly.</li>
+<li>Check the addon is loaded (<code>//lua load vanalogs</code>) and the files aren't nested in a double <code>vanalogs/vanalogs/</code> folder.</li>
 <li>Still stuck? Tell Darthjohnboy your character, the target, and roughly when the fight ended — never send him (or anyone) your key.</li>
 </ul>
 </div>
@@ -768,7 +768,7 @@ document.getElementById('downloadConfig').onclick=function(){
  a.download='upload_config.json';document.body.appendChild(a);a.click();
  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
  document.getElementById('betaMsg').textContent=
-  'Config downloaded — paste your issued key into the keys map, save to addons/battlecoach/data/upload_config.json';};
+  'Config downloaded — paste your issued key into the keys map, save to addons/vanalogs/data/upload_config.json';};
 
 /* ---------- admin delete (same flow/storage as charts.html) ----------
    Only Darthjohnboy and Stoutheart, server-side whitelist + key check;

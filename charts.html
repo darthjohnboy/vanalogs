@@ -62,7 +62,7 @@ a{color:#7ec8f7}
 
 <div class="drop" id="uploaded">
 <h3 style="margin-top:0">Uploaded fights</h3>
-<p class="note">Auto-uploaded important boss/arena fights (45s+) from VanaLogs (EP/trash stays local unless <code>//coach upload</code> forces it; tag with <code>//coach category &lt;name&gt;</code>; HTMB/Ambuscade difficulty auto-detects on entry from the game's "Current difficulty level" line; <code>//coach diff ve|e|n|d|vd</code> overrides manually; <code>//vana</code> works as an alias for <code>//coach</code>).
+<p class="note">Auto-uploaded important boss/arena fights (45s+) from VanaLogs (EP/trash stays local unless <code>//vana upload</code> forces it; tag with <code>//vana category &lt;name&gt;</code>; HTMB/Ambuscade difficulty auto-detects on entry from the game's "Current difficulty level" line; <code>//vana diff ve|e|n|d|vd</code> overrides manually; <code>//coach</code> works as an alias for <code>//vana</code>).
 Uploaded logs are public and show the whole party (names, jobs, damage/healing), not just the uploader; there is no switch that hides you from someone else's log. Want a log involving you removed? Ask Darthjohnboy — delete admins Darthjohnboy + Stoutheart can delete any log and handle requests within 7 days. Full note: <a href="about.html">About / Privacy</a>.
 Pick one to view, or Compare against the fight currently shown. Delete is admin key-gated: only Darthjohnboy and Stoutheart can delete, and they can delete any log.
 Delete asks for the admin DELETE_KEY &mdash; not your per-character upload key, which cannot delete logs. Tick &ldquo;Remember admin delete key (DELETE_KEY)&rdquo; to keep it in this browser (localStorage) so you are not prompted every visit &mdash; only do this on your own computer. Untick it or use Clear to remove it.</p>
@@ -74,7 +74,7 @@ Delete asks for the admin DELETE_KEY &mdash; not your per-character upload key, 
 <p><input id="fightsearch" type="search" placeholder="Search target / zone / player / job" style="background:#161616;color:#ddd;border:1px solid #333;padding:7px;width:260px">
 <select id="fightplayer" style="background:#161616;color:#ddd;border:1px solid #333;padding:7px"><option value="">All players</option></select>
 <select id="fightjob" style="background:#161616;color:#ddd;border:1px solid #333;padding:7px"><option value="">All jobs</option></select>
-<select id="fightdiff" style="background:#161616;color:#ddd;border:1px solid #333;padding:7px" title="HTMB/Ambuscade difficulty tag (//coach diff ve|e|n|d|vd)"><option value="">All difficulties</option><option value="VE">VE - Very Easy</option><option value="E">E - Easy</option><option value="N">N - Normal</option><option value="D">D - Difficult</option><option value="VD">VD - Very Difficult</option><option value="none">Untagged</option></select>
+<select id="fightdiff" style="background:#161616;color:#ddd;border:1px solid #333;padding:7px" title="HTMB/Ambuscade difficulty tag (//vana diff ve|e|n|d|vd)"><option value="">All difficulties</option><option value="VE">VE - Very Easy</option><option value="E">E - Easy</option><option value="N">N - Normal</option><option value="D">D - Difficult</option><option value="VD">VD - Very Difficult</option><option value="none">Untagged</option></select>
 <select id="fightsort" style="background:#161616;color:#ddd;border:1px solid #333;padding:7px">
 <option value="dps" selected>Highest personal DPS (by target + category + difficulty)</option><option value="new">Newest first</option><option value="kill">Fastest kill</option><option value="target">Target A-Z</option>
 <option value="job">Job A-Z</option><option value="player">Player A-Z</option></select>
@@ -87,7 +87,7 @@ Delete asks for the admin DELETE_KEY &mdash; not your per-character upload key, 
 </div>
 
 <div class="drop" id="drop">
-<p>Drop <b>fight.json</b> here (from <code>Windower/addons/battlecoach/data/</code> after a fight, or <code>//coach graph</code>), or</p>
+<p>Drop <b>fight.json</b> here (from <code>Windower/addons/vanalogs/data/</code> after a fight, or <code>//vana graph</code>), or</p>
 <p><button id="pick">Choose fight.json</button>
 <button id="sample">Load sample fight</button></p>
 <input type="file" id="file" accept=".json,application/json" style="display:none">

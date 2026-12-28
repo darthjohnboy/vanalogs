@@ -6,11 +6,13 @@ The public VanaLogs fight-log site: rankings board, full
 charts/compare, beta signup, and the About/Privacy page. Static
 files only — no build step, no framework, nothing to pay for. It
 talks to the VanaLogs Apps Script receiver
-(JSONP, because Apps Script sends no CORS headers). The addon
-folder and load command keep their legacy `battlecoach` name
-(`Windower/addons/battlecoach/`, `//lua load battlecoach`) for
-compatibility; in-game commands are `//coach …`, with `//vana …`
-as an alias.
+(JSONP, because Apps Script sends no CORS headers). Install
+(v1.13.1): unzip the addon to `Windower/addons/vanalogs/`
+(addon files, including the `Upload-VanaLogs.ps1` upload helper,
+directly in that folder), save the config as
+`Windower/addons/vanalogs/data/upload_config.json`, then in game
+`//lua load vanalogs`. In-game commands are `//vana …`, with
+`//coach …` as an alias.
 
 **Files**
 
@@ -85,8 +87,7 @@ a `keys` map, one entry per character (add entries if you multibox):
 }
 ```
 
-Saved as `Windower/addons/battlecoach/data/upload_config.json`
-(legacy folder name kept for compatibility), with
+Saved as `Windower/addons/vanalogs/data/upload_config.json`, with
 the placeholder replaced by the upload key revealed after an
 approved signup (shown once — save it then). Upload keys
 only authorize uploading — they cannot delete logs. Deleting needs
