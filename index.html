@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BattleCoach — FFXI Fight Logs (Closed Beta)</title>
+<meta name="description" content="FFLogs-style fight logs for Final Fantasy XI: rankings, character pages and fight reports from the BattleCoach Windower addon. Closed beta.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a0d12;color:#dde3ea;font-family:'Segoe UI',Arial,sans-serif}
+a{color:#7ec8f7}
+header.top{background:#0d2133;border-bottom:1px solid #1d3a52;padding:14px 20px}
+header.top .wrap{max-width:1280px;margin:auto;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.logo{font-size:26px;font-weight:700;color:#fff}
+.logo span{color:#7ee787}
+.tag{color:#9fb3c8;font-style:italic}
+.beta{background:#5a3b00;color:#ffd479;border:1px solid #a97b12;border-radius:3px;padding:2px 8px;font-size:12px;font-weight:700;letter-spacing:.08em}
+nav.main{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px}
+nav.main button,nav.main a{background:none;border:0;color:#9fb3c8;padding:9px 14px;cursor:pointer;font-size:15px;border-bottom:2px solid transparent;text-decoration:none}
+nav.main button:hover,nav.main a:hover{color:#fff}
+nav.main button.on{color:#fff;border-bottom-color:#7ec8f7}
+main{max-width:1280px;margin:auto;padding:20px}
+.view{display:none}.view.on{display:block}
+h1{color:#fff;margin:6px 0 4px;font-size:32px}
+h2{color:#fff;margin:0 0 4px;font-size:20px}
+.sub{color:#93a5b8;margin:0 0 14px}
+.panel{background:#10151d;border:1px solid #232d3a;border-radius:6px;padding:16px;margin:14px 0}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.filters label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:#93a5b8;text-transform:uppercase;letter-spacing:.05em}
+select,input[type=search],input[type=text],input[type=email]{background:#161c26;color:#dde3ea;border:1px solid #334154;border-radius:4px;padding:8px;font-size:14px}
+button.btn{background:#173a56;color:#fff;border:1px solid #2c5a82;border-radius:4px;padding:8px 14px;cursor:pointer;font-size:14px}
+button.btn:hover{background:#1e4a6e}
+button.btn.ghost{background:#161c26;color:#dde3ea;border-color:#334154}
+button.btn.danger{color:#ff8a8a;border-color:#5a2c2c}
+button.btn.danger:hover{background:#3a1717}
+table{width:100%;border-collapse:collapse;font-size:14px;background:#0d1117}
+th{color:#c7d2df;text-align:left;padding:8px;background:#161d28;border:1px solid #232d3a}
+td{padding:7px 8px;border:1px solid #1d2634;vertical-align:top}
+tr:hover td{background:#121926}
+.num{text-align:right}.dps{color:#b7e07a;font-weight:600}
+.note{color:#93a5b8}.err{color:#ff8a8a}.ok{color:#7ee787}
+.parse{font-weight:700;text-align:center}
+.job{color:#7ec8f7;font-weight:600;white-space:nowrap}
+.charlink{cursor:pointer;color:#fff;font-weight:700;text-decoration:none}
+.charlink:hover{text-decoration:underline}
+.catgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px}
+.catcard{background:#10151d;border:1px solid #232d3a;border-radius:6px;padding:14px;cursor:pointer;text-align:left;color:#dde3ea;font-size:15px}
+.catcard:hover{border-color:#7ec8f7}
+.catcard b{display:block;color:#fff;margin-bottom:4px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.step{background:#10151d;border:1px solid #232d3a;border-radius:6px;padding:16px}
+.step .n{width:28px;height:28px;border-radius:50%;background:#173a56;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;margin-bottom:8px}
+pre{background:#0d1117;border:1px solid #232d3a;border-radius:4px;padding:12px;overflow:auto;font-size:13px}
+form.beta{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+form.beta label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:#93a5b8}
+#graphwrap{position:relative;background:#10151d;border:1px solid #232d3a;padding:10px}
+canvas{width:100%;height:320px;display:block;cursor:crosshair}
+#tooltip{position:absolute;display:none;pointer-events:none;background:rgba(10,13,18,.95);border:1px solid #445; padding:8px 10px;font-size:13px;z-index:5;min-width:140px}
+#tooltip .tt-time{color:#e8d44d;margin-bottom:3px}
+#tooltip .tt-row{display:flex;justify-content:space-between;gap:16px}
+.legend{font-size:12px;text-align:center;margin:4px 0 8px}
+.legend span{margin:0 9px;white-space:nowrap;cursor:pointer}
+.legend .dash{display:inline-block;width:14px;height:2px;vertical-align:middle;margin-right:5px}
+.tabs{display:flex;flex-wrap:wrap;margin:14px 0 0;background:#10151d;border:1px solid #232d3a;border-bottom:0;padding:4px 8px 0}
+.tabs button{background:none;border:0;color:#9fb3c8;padding:8px 14px;cursor:pointer;font-size:15px}
+.tabs button:hover{color:#fff}
+.tabs button.on{color:#fff;border-bottom:2px solid #7ec8f7}
+.tabpanel{background:#10151d;border:1px solid #232d3a;padding:16px;margin:0 0 14px}
+.amt{width:46%}.pct{display:inline-block;width:64px}
+.barwrap{display:inline-block;width:56%;height:17px;background:#1e2634;vertical-align:middle;margin-right:8px}
+.bar{display:block;height:17px}
+tr.total td{font-weight:bold;background:#141b26}
+footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-size:13px}
+@media(max-width:720px){.hide{display:none}h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<div>
+<div class="logo">Battle<span>Coach</span> <span class="beta">CLOSED BETA</span></div>
+<div class="tag">because right now, Mr might be better than you</div>
+</div>
+<nav class="main" id="nav">
+<button data-view="rankings" class="on">Rankings</button>
+<button data-view="characters">Characters</button>
+<button data-view="fight">View Fight</button>
+<button data-view="beta">Join Beta</button>
+<a href="signup.html">Sign up</a>
+<a href="charts.html">Charts</a>
+<a href="about.html">About / Privacy</a>
+</nav>
+</div></header>
+<main>
+
+<section class="view on" id="view-rankings">
+<h1>Rankings</h1>
+<p class="sub">Uploaded BattleCoach fights, ranked within each target + category (Other/Exemplar excluded from the DPS board). Public viewing, invite-only uploading while in closed beta.</p>
+<div class="panel filters">
+<label>Server<select id="fServer"></select></label>
+<label>Content<select id="fCategory"></select></label>
+<label>Job<select id="fJob"><option value="">All jobs</option></select></label>
+<label>Player<select id="fPlayer"><option value="">All players</option></select></label>
+<label>Difficulty<select id="fDiff" title="HTMB/Ambuscade difficulty tag (//coach diff ve|e|n|d|vd)"><option value="">All difficulties</option><option value="VE">VE - Very Easy</option><option value="E">E - Easy</option><option value="N">N - Normal</option><option value="D">D - Difficult</option><option value="VD">VD - Very Difficult</option><option value="none">Untagged</option></select></label>
+<label>Search<input id="fSearch" type="search" placeholder="target / zone / player"></label>
+<label>Rank by<select id="fMetric">
+<option value="dps">Total DPS</option>
+<option value="kill">Fastest kill</option>
+<option value="new">Newest</option>
+</select></label>
+<button class="btn ghost" id="refreshBtn" type="button">Refresh</button>
+<button class="btn ghost" id="sampleBtn" type="button">View sample data</button>
+<span class="note" id="dataStatus">Loading uploaded fights…</span>
+</div>
+<div class="panel" style="padding:10px 16px">
+<span class="note">Admin delete: only Darthjohnboy and Stoutheart can delete, using the admin DELETE_KEY (not an upload key — upload keys cannot delete), and they can delete any log. It goes to Drive trash.</span>
+<label class="note" style="margin-left:12px"><input type="checkbox" id="rememberdelkey"> Remember admin delete key (DELETE_KEY) on this browser</label>
+<button class="btn ghost" id="cleardelkey" type="button" style="display:none">Clear remembered DELETE_KEY</button>
+<span class="note" id="deleteStatus"></span>
+</div>
+<div class="panel">
+<h2 id="boardTitle">Recent uploads</h2>
+<p class="sub" id="boardSub"></p>
+<div id="board"></div>
+</div>
+<h2 style="margin:22px 0 10px">Browse by category</h2>
+<div class="catgrid" id="catgrid"></div>
+</section>
+
+<section class="view" id="view-characters">
+<h1>Characters</h1>
+<p class="sub">Everyone with uploaded fights in the beta. Click a character for their page — fights sort by the job they played.</p>
+<div class="panel" id="charList"></div>
+<div id="charPage"></div>
+</section>
+
+<section class="view" id="view-fight">
+<h1 id="fightTitle">View Fight</h1>
+<p class="sub" id="fightSub">Pick a fight from Rankings or a character page.</p>
+<p id="fightDelete"></p>
+<div id="fightBody"><div class="panel"><p class="note">No fight selected yet.</p></div></div>
+</section>
+
+<section class="view" id="view-beta">
+<h1>Join the closed beta</h1>
+<p class="sub">Uploading is invite-only for now: keys are issued manually so the log list stays clean while we shake out bugs. Viewing is public.</p>
+<div class="steps">
+<div class="step"><div class="n">1</div><h3>Request an upload key</h3><p class="note">Sign up on the <a href="signup.html">signup page</a>: submit your character + server, save the one-time retrieval code it shows you, and check back there once John approves you to reveal your upload key (approval is still manual during beta). Prefer to ask by hand? Fill in the form below, copy the request text, and send it to Darthjohnboy in game / Discord / FFXIAH instead.</p></div>
+<div class="step"><div class="n">2</div><h3>Download &amp; install the addon</h3><p class="note">Grab BattleCoach from <a href="https://github.com/darthjohnboy/battlecoach" target="_blank" rel="noopener">GitHub</a> and put it in <code>Windower/addons/battlecoach/</code> — the addon files go directly in that folder, not nested in a second <code>battlecoach/</code> folder inside it. After this first install the addon auto-updates, and the upload helper updates itself too (set <code>"helper_auto_update": false</code> in your config to opt out; helpers older than 1.12.0 need that first step done by hand).</p></div>
+<div class="step"><div class="n">3</div><h3>Drop in your config</h3><p class="note">Download the config template below, replace <code>PASTE-YOUR-KEY-HERE</code> in the <code>keys</code> map (under your character name) with the upload key you were issued, make sure <code>player</code> is your exact character name, and save it as <code>Windower/addons/battlecoach/data/upload_config.json</code>. Your upload key is not a delete key and cannot delete logs — never share it.</p></div>
+<div class="step"><div class="n">4</div><h3>Load it &amp; play</h3><p class="note">In game: <code>//lua load battlecoach</code>, then <code>//coach upload auto on</code> once (fresh installs default auto-upload off until your key is in). Boss/arena fights (45s+) and Exemplar sessions then auto-upload; EP trash stays local. <code>//coach upload</code> forces any fight, <code>//coach upload auto off</code> stops auto-uploads, <code>//coach category &lt;name&gt;</code> tags content, <code>//coach diff ve|e|n|d|vd</code> tags HTMB/Ambuscade difficulty manually - normally auto-detected on entry from the game's "Current difficulty level" line and announced in chat; manual tag sticks until <code>//coach diff off</code>, and untagged fights prompt once.</p></div>
+<div class="step"><div class="n">5</div><h3>Check the site</h3><p class="note">Viewing is public — no account or key needed. After a fight, open Rankings here, hit Refresh, and search your character or the target. Rankings are grouped by target + category; Other/Exemplar don't appear on the DPS board.</p></div>
+</div>
+<div class="panel">
+<h2>If your fight doesn't show up</h2>
+<ul>
+<li>Was it a boss/arena fight of 45s or more, with auto-upload on? Force it with <code>//coach upload</code> and Refresh.</li>
+<li>Check <code>data/upload_config.json</code> is in <code>addons/battlecoach/data/</code>, the placeholder key in the <code>keys</code> map was replaced, and <code>player</code> matches your character name exactly.</li>
+<li>Check the addon is loaded (<code>//lua load battlecoach</code>) and the files aren't nested in a double <code>battlecoach/battlecoach/</code> folder.</li>
+<li>Still stuck? Tell Darthjohnboy your character, the target, and roughly when the fight ended — never send him (or anyone) your key.</li>
+</ul>
+</div>
+<div class="panel">
+<h2>Request a beta key</h2>
+<p class="sub">This form builds your request text — send it to Darthjohnboy in game / Discord / FFXIAH. No account, no password, nothing is stored by this page.</p>
+<form class="beta" id="betaForm">
+<label>Character name<input id="bName" type="text" required autocomplete="off" placeholder="Your character"></label>
+<label>Server<select id="bServer"></select></label>
+<label>Main job(s)<input id="bJobs" type="text" autocomplete="off" placeholder="DRG, SCH, COR…"></label>
+<label>Contact (Discord / FFXIAH)<input id="bContact" type="text" autocomplete="off" placeholder="how to reach you"></label>
+</form>
+<p style="margin-top:14px">
+<button class="btn" id="copyRequest" type="button">Copy request text</button>
+<button class="btn ghost" id="downloadConfig" type="button">Download config template</button>
+<span class="note" id="betaMsg"></span></p>
+<pre id="requestPreview"></pre>
+<p class="note">Config template contains a placeholder key (<code>PASTE-YOUR-KEY-HERE</code>) in the <code>keys</code> map under your character name — replace it with the upload key you're issued (add one <code>"Character": "key"</code> entry per character if you multibox), and make sure <code>player</code> is your exact character name. The <code>url</code> in the template is this site's receiver address, filled in for you. Never share your key or post it anywhere; it only authorizes uploads as your character and cannot delete logs (deleting needs the separate admin DELETE_KEY).</p>
+</div>
+</section>
+
+
+</main>
+<footer>BattleCoach closed beta · <a href="charts.html">Full charts / compare</a> · <a href="about.html">About / Privacy</a> · because right now, Mr might be better than you<br>
+<span class="note">Uploaded logs are public and show the whole party (names, jobs, damage). Want one involving you removed? Ask John (Darthjohnboy) — delete admins John + Stoutheart handle requests within 7 days. See <a href="about.html">About / Privacy</a>.</span></footer>
+
+<script src="config.js"></script>
+<script>
+var API_URL=RECEIVER_URL; /* single constant in config.js */
+var CATEGORIES=['Ambuscade','Dynamis Divergence','Geas Fete','High Tier BF','Limbus','Master Trials','Odyssey','Omen','Sortie','Exemplar','Other'];
+var SERVERS=['Quetzalcoatl','Asura','Bahamut','Bismarck','Carbuncle','Cerberus','Fenrir','Lakshmi','Leviathan','Odin','Phoenix','Ragnarok','Shiva','Siren','Sylph','Valefor'];
+var COLORS=['#e87fb1','#c2185b','#3f6fd8','#7cb342','#ab47bc','#90caf9','#26a69a','#fdd835','#ff7043','#8d6e63','#5c6bc0','#ec407a'];
+var metas=[], sampleMode=false, jsonpSeq=0;
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+var KNOWN_CATS=['Ambuscade','Dynamis Divergence','Geas Fete','High Tier BF','Limbus','Master Trials','Odyssey','Omen','Sortie','Exemplar','Other'];
+function num(v,d){var n=Number(v);return isFinite(n)?n:(d||0);}
+function int(v){return Math.round(num(v));}
+function arr(v){return Array.isArray(v)?v:[];}
+function obj(v){return (v&&typeof v=='object'&&!Array.isArray(v))?v:{};}
+function dpsOf(m){return Math.max(0,num(m&&m.total_dps));}
+function durOf(m){return Math.max(0,num(m&&m.duration));}
+function isTrashCat(m){var c=metaCat(m);return c=='Other'||c=='Exemplar';}
+function dedupeRows(rows){
+ // Multibox: same fight uploaded by several characters shares
+ // started+target. Keep one display row: highest dealt
+ // (total_dps x duration; total_dps alone if no duration),
+ // latest upload on a tie.
+ var byKey={},kept=[],hidden=0;
+ rows.forEach(function(r){
+  var started=num(r.m&&r.m.started),target=normTarget(r.m&&r.m.target);
+  if(!(started>0)||!target){kept.push(r);return;}
+  var k=started+'|'+target,prev=byKey[k];
+  if(!prev){byKey[k]=r;kept.push(r);return;}
+  hidden++;
+  function score(x){var d=durOf(x.m);return d>0?dpsOf(x.m)*d:dpsOf(x.m);}
+  var better=score(r)>score(prev)||
+   (score(r)==score(prev)&&String(obj(r.m).uploaded_at||'')>String(obj(prev.m).uploaded_at||''));
+  if(better){kept[kept.indexOf(prev)]=r;byKey[k]=r;}
+ });
+ return{rows:kept,hidden:hidden};}
+function dedupeById(rows){
+ // Recent shows uploads as they came (multibox duplicates kept);
+ // only a literally identical upload id is collapsed.
+ var seen={},kept=[],hidden=0;
+ rows.forEach(function(r){
+  var id=obj(r.m).id;
+  if(id!=null&&id!==''){if(seen[id]){hidden++;return;}seen[id]=1;}
+  kept.push(r);});
+ return{rows:kept,hidden:hidden};}
+function groupKeyOf(m){return normTarget(m&&m.target)+'|'+metaCat(m)+'|'+diffOf(m);}
+function bestMapOf(rows){
+ // Best DPS / fastest kill per target+category+difficulty,
+ // from deduped non-Other/Exemplar rows only.
+ var map={};
+ rows.forEach(function(r){if(isTrashCat(r.m))return;
+  var k=groupKeyOf(r.m);
+  var b=map[k]=map[k]||{dps:0,kill:0};
+  b.dps=Math.max(b.dps,dpsOf(r.m));
+  var d=durOf(r.m);if(d>0&&(!b.kill||d<b.kill))b.kill=d;});
+ return map;}
+function pctOfBest(m,metric,best){
+ if(isTrashCat(m))return null;
+ var b=best[groupKeyOf(m)];if(!b)return null;
+ if(metric=='kill'){var d=durOf(m);return (b.kill&&d)?Math.min(100,Math.round(b.kill*100/d)):null;}
+ return b.dps?Math.min(100,Math.round(dpsOf(m)*100/b.dps)):null;}
+
+function fmtT(s){s=Math.max(0,int(s));var m=Math.floor(s/60);return m+':'+('0'+(s%60)).slice(-2);}
+function fmtN(v){return Math.round(num(v)).toLocaleString('en-US');}
+function metaCat(m){var c=obj(m).category;
+ var legacy={'Aeonics':'Geas Fete','HTMB':'High Tier BF','Domain':'Other','Other/EP':'Other'};
+ if(legacy[c])return legacy[c];
+ return KNOWN_CATS.indexOf(c)>=0?c:'Other';}
+function jobLabel(j){j=obj(j);if(!j.job)return '';
+ return String(j.job)+(num(j.job_level)?int(j.job_level):'')+(j.sub_job?'/'+String(j.sub_job)+(num(j.sub_job_level)?int(j.sub_job_level):''):'');}
+function metaJobs(m){m=obj(m);var out=[];if(m.job)out.push(String(m.job));
+ arr(m.party_jobs).forEach(function(p){p=obj(p);
+  if(p.job&&out.indexOf(String(p.job))<0)out.push(String(p.job));});
+ return out;}
+function when(m){m=obj(m);
+ var d=num(m.started)>0?new Date(num(m.started)*1000):(m.uploaded_at?new Date(m.uploaded_at):null);
+ return (d&&isFinite(d.getTime()))?d.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'})+' '+d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):'';}
+function serverOf(m){return SERVERS.indexOf(obj(m).server)>=0?m.server:'Quetzalcoatl';}
+var DIFF_LABEL={VE:'Very Easy',E:'Easy',N:'Normal',D:'Difficult',VD:'Very Difficult'};
+function diffOf(x){var d=x&&x.difficulty;return DIFF_LABEL[d]?d:'';}
+function diffBadge(x){var d=diffOf(x);return d?' <span class="dps" title="Difficulty: '+DIFF_LABEL[d]+'">['+d+']</span>':'';}
+function jsonp(params){return new Promise(function(resolve,reject){
+ if(API_URL.indexOf('RECEIVER-NOT-SET')>=0){reject(new Error('receiver not set yet (config.js TODO)'));return;}
+ var cb='bcPub'+(++jsonpSeq)+'_'+Date.now();
+ var script=document.createElement('script');
+ var timer=setTimeout(function(){cleanup();reject(new Error('receiver timed out'));},40000);
+ function cleanup(){clearTimeout(timer);try{delete window[cb];}catch(e){}
+  if(script.parentNode)script.parentNode.removeChild(script);}
+ window[cb]=function(data){cleanup();resolve(data);};
+ script.onerror=function(){cleanup();reject(new Error('receiver unreachable'));};
+ script.src=API_URL+'?'+Object.keys(params).map(function(k){
+  return k+'='+encodeURIComponent(params[k]);}).join('&')+'&callback='+cb;
+ document.head.appendChild(script);});}
+function show(view){
+ document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('on',v.id=='view-'+view);});
+ document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.view==view);});
+ window.scrollTo(0,0);}
+document.getElementById('nav').addEventListener('click',function(e){
+ var b=e.target.closest('[data-view]');if(b)show(b.dataset.view);});
+
+/* ---------- sample fallback (labelled, only on demand / receiver down) ---------- */
+function sampleData(){
+ var now=Math.floor(Date.now()/1000), out=[], i=0;
+ function add(player,job,sub,cat,target,zone,dur,dps,extra){
+  var m={player:player,job:job,job_level:99,sub_job:sub,sub_job_level:59,
+   category:cat,target:target,zone:zone,duration:dur,total_dps:dps,
+   started:now-(++i)*86400,uploaded_at:new Date((now-i*86400)*1000).toISOString(),
+   id:'sample'+i,server:'Quetzalcoatl',
+   party_jobs:[{name:player,job:job,job_level:99,sub_job:sub,sub_job_level:59}]};
+  if(extra)Object.keys(extra).forEach(function(k){m[k]=extra[k];});
+  out.push(m);}
+ add('Darthjohnboy','SCH','RDM','Sortie','Aminon','Outer Ra\'Kaznar',252,18420);
+ add('Stoutheart','WAR','SAM','Sortie','Aminon','Outer Ra\'Kaznar',268,17980);
+ add('Sidd','GEO','RDM','Sortie','Aminon','Outer Ra\'Kaznar',291,16400);
+ add('Darthjohnboy','DRG','SAM','Odyssey','Kalunga','Sheol Gaol',198,22150);
+ add('Makenshi','SAM','WAR','Odyssey','Kalunga','Sheol Gaol',214,20890);
+ add('Snaffu','COR','DNC','Ambuscade','Ambuscade Vol.1','Mhaura',164,19320,{difficulty:'VD'});
+ add('Darthjohnboy','COR','DNC','Ambuscade','Ambuscade Vol.1','Mhaura',171,18760);
+ add('Stoutheart','PLD','RUN','Omen','Ou','Reisenjima Henge',402,14210);
+ add('Darthjohnboy','BLU','NIN','Dynamis Divergence','Dynamis Divergence - San d\'Oria','Dynamis',1500,16940);
+ add('Karuktah','WHM','SCH','High Tier BF','Ark Angel TT','La\'Loff Amphitheatre',154,9870,{difficulty:'N'});
+ add('Darthjohnboy','DRG','SAM','Exemplar','Exemplar - King Ranperre\'s Tomb - Locus Dire Bat x142','King Ranperre\'s Tomb',1800,15480,
+  {session:true,kills:142,kills_per_hour:284,ep:71200,ep_per_hour:142400,downtime_pct:18});
+ add('Enz','MNK','WAR','Geas Fete','Albumen','Reisenjima',322,17110);
+ return out;}
+
+/* ---------- filters + rankings ---------- */
+function fillFilters(){
+ var deduped=dedupeRows(metas.map(function(m,i){return{m:m,i:i};})).rows;
+ var srv=document.getElementById('fServer'), curS=srv.value;
+ srv.innerHTML='<option value="">All servers</option>'+SERVERS.map(function(s){
+  return '<option'+(s==curS?' selected':'')+'>'+esc(s)+'</option>';}).join('');
+ var cat=document.getElementById('fCategory'), curC=cat.value;
+ if(!curC)curC='Recent';
+ var recentN=Math.min(10,dedupeById(metas.map(function(m,i){return{m:m,i:i};})).rows.length);
+ cat.innerHTML='<option value="Recent"'+(curC=='Recent'?' selected':'')+'>Recent ('+recentN+')</option>'+CATEGORIES.map(function(c){
+  var n=deduped.filter(function(r){return metaCat(r.m)==c;}).length;
+  return '<option value="'+esc(c)+'"'+(c==curC?' selected':'')+'>'+esc(c)+' ('+n+')</option>';}).join('');
+ var jobs={}, players={};
+ metas.forEach(function(m){metaJobs(m).forEach(function(j){jobs[j]=1;});
+  if(obj(m).player)players[String(m.player)]=1;});
+ var fj=document.getElementById('fJob'), curJ=fj.value;
+ fj.innerHTML='<option value="">All jobs</option>'+Object.keys(jobs).sort().map(function(j){
+  return '<option'+(j==curJ?' selected':'')+'>'+esc(j)+'</option>';}).join('');
+ var fp=document.getElementById('fPlayer'), curP=fp.value;
+ fp.innerHTML='<option value="">All players</option>'+Object.keys(players).sort().map(function(p){
+  return '<option'+(p==curP?' selected':'')+'>'+esc(p)+'</option>';}).join('');
+ document.getElementById('catgrid').innerHTML=CATEGORIES.map(function(c){
+  var inCat=deduped.filter(function(r){return metaCat(r.m)==c;});
+  var best=(c=='Other'||c=='Exemplar')?null:inCat.slice()
+   .sort(function(a,b){return dpsOf(b.m)-dpsOf(a.m);})[0];
+  return '<button class="catcard" data-cat="'+esc(c)+'"><b>'+esc(c)+'</b>'+
+   inCat.length+' fight(s)'+(best?'<br><span class="note">Top: '+esc(best.m.player||'')+' · '+fmtN(dpsOf(best.m))+' DPS</span>':'')+'</button>';}).join('');
+}
+function filtered(){
+ var srv=document.getElementById('fServer').value;
+ var cat=document.getElementById('fCategory').value;
+ var job=document.getElementById('fJob').value;
+ var player=document.getElementById('fPlayer').value;
+ var diff=document.getElementById('fDiff').value;
+ var q=(document.getElementById('fSearch').value||'').toLowerCase();
+ return metas.map(function(m,i){return{m:m,i:i};}).filter(function(r){
+  if(srv&&serverOf(r.m)!=srv)return false;
+  if(cat&&cat!='Recent'&&metaCat(r.m)!=cat)return false;
+  if(job&&metaJobs(r.m).indexOf(job)<0)return false;
+  if(player&&r.m.player!=player)return false;
+  if(diff=='none'&&diffOf(r.m))return false;
+  if(diff&&diff!='none'&&diffOf(r.m)!=diff)return false;
+  if(q&&(String(r.m.target||'')+' '+String(r.m.zone||'')+' '+String(r.m.player||'')+' '+metaCat(r.m)+' '+diffOf(r.m)+' '+(DIFF_LABEL[diffOf(r.m)]||'')).toLowerCase().indexOf(q)<0)return false;
+  return true;});}
+function parseColor(p){p=num(p);return p>=95?'#e87fb1':p>=75?'#ff8000':p>=50?'#a335ee':p>=25?'#0070dd':'#1eff00';}
+function deleteBtn(i){var m=metas[int(i)];
+ if(sampleMode||!m||!m.id||String(m.id).indexOf('sample')==0)return '';
+ return ' <button class="btn ghost danger" data-del="'+int(i)+'" title="Admin delete with DELETE_KEY (Darthjohnboy / Stoutheart only)">Delete</button>';}
+function renderBoard(){
+ var metric=document.getElementById('fMetric').value;
+ var cat=document.getElementById('fCategory').value;
+ if(cat=='Recent'){
+  // Landing view: last 10 uploads, newest first, every category
+  // and player, uploads as they came (no multibox dedupe).
+  // Category sections remain the full archive.
+  var dedR=dedupeById(filtered());
+  var rowsR=dedR.rows.sort(function(a,b){
+   return String(b.m.uploaded_at||'').localeCompare(String(a.m.uploaded_at||''))||num(b.m.started)-num(a.m.started);}).slice(0,10);
+  var bestR=bestMapOf(dedupeRows(metas.map(function(m,i){return{m:m,i:i};})).rows);
+  document.getElementById('boardTitle').textContent='Recent uploads';
+  document.getElementById('boardSub').textContent=
+   'Last '+rowsR.length+' upload(s), newest first, all categories and players'+
+   (dedR.hidden?' · '+dedR.hidden+' identical upload(s) hidden':'')+
+   ' · pick a category above (or below) for the full grouped target + category rankings'+
+   (sampleMode?' · SAMPLE DATA (not real uploads)':' · live beta uploads');
+  if(!rowsR.length){document.getElementById('board').innerHTML=
+   '<p class="note">'+(metas.length?'No recent uploads match the current filters.':'No uploads yet. Beta is young — view sample data to see how it will look.')+'</p>';return;}
+  document.getElementById('board').innerHTML=
+   '<table><thead><tr><th>Character</th><th>Category</th><th>Target</th><th>Job</th><th>% of best</th>'+
+   '<th class="num">Total DPS</th><th class="num hide">Kill</th><th class="hide">When</th><th></th></tr></thead><tbody>'+
+   rowsR.map(function(r){var m=r.m;
+    var pct=pctOfBest(m,'dps',bestR);
+    return '<tr><td><a class="charlink" data-char="'+esc(m.player||'')+'">'+esc(m.player||'Unknown')+'</a>'+
+     '<br><span class="note">'+esc(serverOf(m))+'</span>'+
+     (m.session?'<br><span class="dps">[SESSION]</span> <span class="note">kills '+fmtN(m.kills)+' · '+fmtN(m.kills_per_hour)+'/hr · EP '+fmtN(m.ep_per_hour)+'/hr</span>':'')+
+     (m.zone?'<br><span class="note">'+esc(m.zone)+'</span>':'')+'</td>'+
+     '<td>'+esc(metaCat(m))+diffBadge(m)+'</td>'+
+     '<td><strong>'+esc(m.target||'Fight')+'</strong>'+diffBadge(m)+'</td>'+
+     '<td class="job">'+esc(jobLabel(m)||'—')+'</td>'+
+     '<td class="parse"'+(pct==null?'':' style="color:'+parseColor(pct)+'"')+'>'+(pct==null?'—':pct)+'</td>'+
+     '<td class="num dps">'+fmtN(dpsOf(m))+'</td>'+
+     '<td class="num hide">'+fmtT(durOf(m))+'</td>'+
+     '<td class="hide note">'+esc(when(m))+'</td>'+
+     '<td><button class="btn ghost" data-fight="'+int(r.i)+'">View</button>'+deleteBtn(r.i)+'</td></tr>';}).join('')+
+   '</tbody></table>';
+  return;}
+ var rows=filtered();
+ var trashHidden=0;
+ if(metric=='dps'){
+  var before=rows.length;
+  rows=rows.filter(function(r){return !isTrashCat(r.m);});
+  trashHidden=before-rows.length;}
+ var ded=dedupeRows(rows);rows=ded.rows;
+ var best=bestMapOf(dedupeRows(metas.map(function(m,i){return{m:m,i:i};})).rows);
+ var groups={},order=[];
+ rows.forEach(function(r){var k=groupKeyOf(r.m);
+  if(!groups[k]){groups[k]={key:k,target:String(r.m.target||'Fight'),
+   cat:metaCat(r.m),diff:diffOf(r.m),rows:[]};order.push(groups[k]);}
+  groups[k].rows.push(r);});
+ function rowCmp(a,b){
+  if(metric=='kill')return (durOf(a.m)||1e9)-(durOf(b.m)||1e9);
+  if(metric=='new')return String(b.m.uploaded_at||'').localeCompare(String(a.m.uploaded_at||''));
+  return dpsOf(b.m)-dpsOf(a.m);}
+ order.forEach(function(g){g.rows.sort(rowCmp);});
+ order.sort(function(a,b){return rowCmp(a.rows[0],b.rows[0])||
+  a.target.localeCompare(b.target);});
+ document.getElementById('boardTitle').textContent=
+  cat?cat+' — by target + difficulty':'Rankings by target + category + difficulty';
+ document.getElementById('boardSub').textContent=rows.length+' fight(s) in '+
+  order.length+' target group(s) · ranked within each target + category + difficulty by '+
+  (metric=='kill'?'fastest kill':metric=='new'?'newest':'total DPS')+
+  ' · % of best is within target + category + difficulty'+
+  (metric=='dps'?' · Other/Exemplar excluded from the DPS board':'')+
+  (ded.hidden?' · '+ded.hidden+' duplicate multibox upload(s) hidden':'')+
+  ' · older uploads may show double-counted skillchains in total DPS; opening a fight shows normalized numbers'+
+  (sampleMode?' · SAMPLE DATA (not real uploads)':' · live beta uploads');
+ if(!rows.length){document.getElementById('board').innerHTML=
+  '<p class="note">'+(metric=='dps'&&trashHidden
+   ?'Other/Exemplar fights are excluded from the DPS board. Switch Rank by to Newest or Fastest kill to browse them.'
+   :'No fights match yet. Beta is young — check another category, or view sample data to see how rankings will look.')+'</p>';return;}
+ var h='';
+ order.forEach(function(g){
+  h+='<h3>'+esc(g.target)+' \u00b7 '+esc(g.cat)+' \u00b7 '+esc(g.diff||'Untagged')+'</h3>'+
+   '<table><thead><tr><th>#</th><th>Character</th><th>Job</th><th>% of best</th>'+
+   '<th class="num">Total DPS</th><th class="num hide">Kill</th><th class="hide">When</th><th></th></tr></thead><tbody>';
+  h+=g.rows.map(function(r,idx){var m=r.m;
+   var pct=pctOfBest(m,metric=='kill'?'kill':'dps',best);
+   return '<tr><td>'+(idx+1)+'</td>'+
+    '<td><a class="charlink" data-char="'+esc(m.player||'')+'">'+esc(m.player||'Unknown')+'</a>'+
+    '<br><span class="note">'+esc(serverOf(m))+'</span>'+
+    (m.session?'<br><span class="dps">[SESSION]</span> <span class="note">kills '+fmtN(m.kills)+' · '+fmtN(m.kills_per_hour)+'/hr · EP '+fmtN(m.ep_per_hour)+'/hr</span>':'')+
+    (m.zone?'<br><span class="note">'+esc(m.zone)+'</span>':'')+'</td>'+
+    '<td class="job">'+esc(jobLabel(m)||'—')+'</td>'+
+    '<td class="parse"'+(pct==null?'': ' style="color:'+parseColor(pct)+'"')+'>'+(pct==null?'—':pct)+'</td>'+
+    '<td class="num dps">'+fmtN(dpsOf(m))+'</td>'+
+    '<td class="num hide">'+fmtT(durOf(m))+'</td>'+
+    '<td class="hide note">'+esc(when(m))+'</td>'+
+    '<td><button class="btn ghost" data-fight="'+int(r.i)+'">View</button>'+deleteBtn(r.i)+'</td></tr>';}).join('');
+  h+='</tbody></table>';});
+ document.getElementById('board').innerHTML=h;}
+['fServer','fCategory','fJob','fPlayer','fDiff','fSearch','fMetric'].forEach(function(id){
+ document.getElementById(id).addEventListener('input',renderBoard);
+ document.getElementById(id).addEventListener('change',renderBoard);});
+document.getElementById('catgrid').addEventListener('click',function(e){
+ var b=e.target.closest('[data-cat]');if(!b)return;
+ document.getElementById('fCategory').value=b.dataset.cat;renderBoard();
+ window.scrollTo(0,0);});
+
+/* ---------- characters ---------- */
+function renderCharacters(){
+ var by={};
+ metas.forEach(function(m){if(!m.player)return;
+  var c=by[m.player]=by[m.player]||{name:m.player,fights:0,best:0,jobs:{},cats:{},server:serverOf(m)};
+  c.fights++;if(!isTrashCat(m))c.best=Math.max(c.best,dpsOf(m));
+  metaJobs(m).forEach(function(j){c.jobs[j]=1;});c.cats[metaCat(m)]=1;});
+ var list=Object.keys(by).map(function(k){return by[k];})
+  .sort(function(a,b){return b.best-a.best;});
+ document.getElementById('charList').innerHTML=list.length?
+  '<table><thead><tr><th>Character</th><th>Server</th><th>Jobs</th><th class="num">Fights</th><th class="num">Best total DPS</th><th class="hide">Categories</th></tr></thead><tbody>'+
+  list.map(function(c){return '<tr><td><a class="charlink" data-char="'+esc(c.name)+'">'+esc(c.name)+'</a></td>'+
+   '<td>'+esc(c.server)+'</td><td class="job">'+esc(Object.keys(c.jobs).sort().join(' ')||'—')+'</td>'+
+   '<td class="num">'+c.fights+'</td><td class="num dps">'+(c.best?fmtN(c.best):'—')+'</td>'+
+   '<td class="hide note">'+esc(Object.keys(c.cats).join(', '))+'</td></tr>';}).join('')+'</tbody></table>'
+  :'<p class="note">No characters yet.</p>';}
+function renderCharPage(name,jobFilter){
+ var mine=metas.map(function(m,i){return{m:m,i:i};}).filter(function(r){return r.m.player==name;});
+ if(!mine.length){document.getElementById('charPage').innerHTML='';return;}
+ var jobs={};mine.forEach(function(r){metaJobs(r.m).forEach(function(j){jobs[j]=1;});});
+ var shown=mine.filter(function(r){return !jobFilter||metaJobs(r.m).indexOf(jobFilter)>=0;})
+  .sort(function(a,b){return String(b.m.uploaded_at||'').localeCompare(String(a.m.uploaded_at||''));});
+ var bestByCat={};
+ mine.forEach(function(r){var c=metaCat(r.m);
+  if(isTrashCat(r.m))return;
+  if(!bestByCat[c]||dpsOf(r.m)>dpsOf(bestByCat[c].m))bestByCat[c]=r;});
+ var h='<div class="panel"><h2>'+esc(name)+'</h2><p class="sub">'+esc(serverOf(mine[0].m))+
+  ' · '+mine.length+' uploaded fight(s)'+(sampleMode?' · SAMPLE DATA':'')+'</p>'+
+  '<p><label class="note">Job played <select id="charJob"><option value="">All jobs</option>'+
+  Object.keys(jobs).sort().map(function(j){
+   return '<option'+(j==jobFilter?' selected':'')+'>'+esc(j)+'</option>';}).join('')+
+  '</select></label></p>'+
+  '<h3>Best DPS per category (Other/Exemplar excluded)</h3><table><thead><tr><th>Category</th><th>Target</th><th>Job</th><th class="num">Total DPS</th><th class="num">Kill</th><th></th></tr></thead><tbody>'+
+  Object.keys(bestByCat).sort().map(function(c){var r=bestByCat[c];
+   return '<tr><td>'+esc(c)+'</td><td><strong>'+esc(r.m.target||'Fight')+'</strong>'+diffBadge(r.m)+'</td>'+
+    '<td class="job">'+esc(jobLabel(r.m)||'—')+'</td><td class="num dps">'+fmtN(dpsOf(r.m))+'</td>'+
+    '<td class="num">'+fmtT(r.m.duration)+'</td>'+
+    '<td><button class="btn ghost" data-fight="'+int(r.i)+'">View</button>'+deleteBtn(r.i)+'</td></tr>';}).join('')+
+  '</tbody></table><h3 style="margin-top:18px">Fights'+(jobFilter?' as '+esc(jobFilter):'')+'</h3>'+
+  '<table><thead><tr><th>Target</th><th>Category</th><th>Job</th><th class="num">Total DPS</th><th class="num">Kill</th><th>When</th><th></th></tr></thead><tbody>'+
+  shown.map(function(r){return '<tr><td><strong>'+esc(r.m.target||'Fight')+'</strong>'+diffBadge(r.m)+'</td>'+
+   '<td>'+esc(metaCat(r.m))+'</td><td class="job">'+esc(jobLabel(r.m)||'—')+'</td>'+
+   '<td class="num dps">'+fmtN(dpsOf(r.m))+'</td><td class="num">'+fmtT(r.m.duration)+'</td>'+
+   '<td class="note">'+esc(when(r.m))+'</td>'+
+   '<td><button class="btn ghost" data-fight="'+int(r.i)+'">View</button>'+deleteBtn(r.i)+'</td></tr>';}).join('')+
+  '</tbody></table></div>';
+ document.getElementById('charPage').innerHTML=h;
+ document.getElementById('charJob').addEventListener('change',function(){
+  renderCharPage(name,this.value);});}
+document.addEventListener('click',function(e){
+ var c=e.target.closest('[data-char]');
+ if(c){show('characters');renderCharPage(c.dataset.char,'');return;}
+ var d=e.target.closest('[data-del]');
+ if(d){deleteFight(+d.dataset.del);return;}
+ var f=e.target.closest('[data-fight]');
+ if(f)openFight(+f.dataset.fight);});
+
+/* ---------- fight report ---------- */
+var curFight=null, curMeta=null, curTab='dealt', shownLines={}, cmpFight=null, tlFilter='all';
+function openFight(i){
+ var m=metas[i];if(!m)return;
+ show('fight');
+ document.getElementById('fightTitle').textContent=(m.target||'View Fight')+(diffOf(m)?' ['+diffOf(m)+']':'');
+ document.getElementById('fightSub').textContent=metaCat(m)+(diffOf(m)?' '+diffOf(m)+' - '+DIFF_LABEL[diffOf(m)]:'')+' · '+(m.zone?m.zone+' · ':'')+
+  'uploaded by '+(m.player||'Unknown')+(jobLabel(m)?' ('+jobLabel(m)+')':'')+' · '+when(m)+
+  ' · kill '+fmtT(durOf(m))+' · total '+fmtN(dpsOf(m))+' DPS';
+ document.getElementById('fightDelete').innerHTML=deleteBtn(i);
+ var body=document.getElementById('fightBody');
+ if(sampleMode||!m.id||String(m.id).indexOf('sample')==0){
+  body.innerHTML='<div class="panel"><p class="note">Sample entry — no real fight file behind it. '+
+   'Live uploads open the full graph and tabs here.</p></div>';return;}
+ body.innerHTML='<div class="panel"><p class="note">Loading fight…</p></div>';
+ jsonp({fight:m.id}).then(function(data){
+  if(!data||!data.fight)throw new Error('fight not found on receiver');
+  renderFight(data.fight,m);
+ }).catch(function(err){
+  body.innerHTML='<div class="panel"><p class="err">'+esc(err.message)+'</p></div>';});}
+function parseHtml(F){
+ F=obj(F);
+ var party=arr(F.party).filter(function(p){return obj(p).parse;});
+ if(obj(F.features).parse===false)
+  return '<p class="note">Parse stats off for this fight (//coach feature parse on).</p>';
+ if(!party.length)
+  return '<p class="note">No parse data (older fight, before v1.10).</p>';
+ party=party.slice().sort(function(a,b){return num(obj(b).dealt)-num(obj(a).dealt);});
+ function pc(n,d){n=num(n);d=num(d);return d>0?(n*100/d).toFixed(1)+'%':'-';}
+ function av(t,n){t=num(t);n=num(n);return n>0?fmtN(t/n):'-';}
+ var h='<p class="note">Per-player parse stats. Classification adapted from Parse v1.64 by Flippant (BSD 3-Clause). Ability tally is per target hit. Multi = swings per round by hand; killing blow truncates a round.</p>';
+ party.forEach(function(p){p=obj(p);
+  var pr=obj(p.parse),m=obj(pr.melee),r=obj(pr.ranged),d=obj(pr.defense);
+  h+='<h3>'+esc(p.name)+(p.job?' <span class="note">'+esc(jobLabel(p))+'</span>':'')+'</h3>';
+  h+='<table><thead><tr><th>Stat</th><th>Melee</th><th>Ranged</th></tr></thead><tbody>'+
+   '<tr><td>Accuracy</td><td>'+pc(m.hit,num(m.hit)+num(m.miss))+' ('+int(m.hit)+'/'+int(num(m.hit)+num(m.miss))+')</td><td>'+pc(r.hit,num(r.hit)+num(r.miss))+' ('+int(r.hit)+'/'+int(num(r.hit)+num(r.miss))+')</td></tr>'+
+   '<tr><td>Crit rate</td><td>'+pc(m.crit,m.hit)+' ('+int(m.crit)+')</td><td>'+pc(r.crit,r.hit)+' ('+int(r.crit)+')</td></tr>'+
+   '<tr><td>Avg hit / crit</td><td>'+av(m.damage,m.hit)+' / '+av(m.crit_damage,m.crit)+'</td><td>'+av(r.damage,r.hit)+' / '+av(r.crit_damage,r.crit)+'</td></tr>'+
+   '<tr><td>Damage</td><td>'+fmtN(m.damage)+'</td><td>'+fmtN(r.damage)+'</td></tr></tbody></table>';
+  function multi(label,mm){mm=obj(mm);var counts=[],c=obj(mm.counts);
+   for(var n=1;n<=8;n++){var v=int(c[n]!=null?c[n]:c[String(n)]);
+    if(v)counts.push(n+'x:'+v);}
+   var rounds=num(mm.rounds),swings=num(mm.swings);
+   return label+' '+(rounds?(swings/rounds).toFixed(2):'0.00')+'/round ('+int(rounds)+' rounds, '+int(swings)+' swings) '+counts.join(' ');}
+  h+='<p>'+multi('Multi main',pr.multi_main)+'<br>'+multi('Multi off',pr.multi_off)+'</p>';
+  h+='<p>Add. effect '+fmtN(obj(pr.add_effect).damage)+' x'+int(obj(pr.add_effect).tally)+
+   ' &middot; Spike/counter '+fmtN(obj(pr.spike).damage)+' x'+int(obj(pr.spike).tally)+
+   ' &middot; Skillchain '+fmtN(obj(pr.skillchain).damage)+' x'+int(obj(pr.skillchain).tally)+'</p>';
+  if(num(d.incoming))h+='<p>Defense: incoming '+int(d.incoming)+' &middot; evade '+pc(d.evade,d.incoming)+' ('+int(d.evade)+
+   ') &middot; parry '+pc(d.parry,num(d.incoming)-num(d.evade))+' ('+int(d.parry)+
+   ') &middot; block '+pc(d.block,num(d.incoming)-num(d.evade)-num(d.parry))+' ('+int(d.block)+
+   ') &middot; intimidate '+int(d.intimidate)+' &middot; absorb '+int(d.absorb)+
+   ' &middot; retaliation '+int(d.retaliation)+'/'+int(d.retaliation_denom)+' ('+fmtN(d.retaliation_damage)+' dmg)</p>';
+  [['Weapon Skills',pr.ws],['Job Abilities',pr.ja],['Spells',pr.spell],['Magic Bursts',pr.mb]].forEach(function(cat){
+   var b=obj(cat[1]);if(!num(b.tally))return;
+   h+='<h4>'+cat[0]+'</h4><table><thead><tr><th>Ability</th><th>Uses</th><th>Damage</th><th>Avg</th><th>Max</th><th>Miss</th></tr></thead><tbody>';
+   Object.keys(obj(b.abilities)).map(function(k){return{name:k,a:obj(b.abilities[k])};})
+    .sort(function(x,y){return num(y.a.damage)-num(x.a.damage);})
+    .forEach(function(row){var a=row.a;
+     h+='<tr><td>'+esc(row.name)+'</td><td>'+int(a.tally)+'</td><td>'+fmtN(a.damage)+'</td><td>'+
+      av(a.damage,num(a.tally)-num(a.miss))+'</td><td>'+fmtN(a.max)+'</td><td>'+int(a.miss)+'</td></tr>';});
+   h+='</tbody></table>';});
+  var enf=obj(pr.enfeeble);
+  if(num(enf.land)+num(enf.resist)>0){
+   h+='<h4>Enfeebles</h4><table><thead><tr><th>Spell</th><th>Landed</th><th>Resisted</th><th>Land %</th></tr></thead><tbody>';
+   Object.keys(obj(enf.abilities)).sort().forEach(function(k){var e=obj(enf.abilities[k]);
+    h+='<tr><td>'+esc(k)+'</td><td>'+int(e.land)+'</td><td>'+int(e.resist)+'</td><td>'+pc(e.land,num(e.land)+num(e.resist))+'</td></tr>';});
+   h+='</tbody></table>';}
+ });
+ return h;
+}
+function fmtAmt(v){v=num(v);if(v>=1e6)return (v/1e6).toFixed(2)+'m';
+ if(v>=1e3)return (v/1e3).toFixed(1)+'k';return ''+Math.round(v);}
+function metricRows(F,metric){
+ F=obj(F);
+ var dur=Math.min(86400,Math.max(1,num(F.duration)||1)),total=0;
+ var rs=arr(F.party).map(function(p){p=obj(p);
+  var amt=num(p[metric]);total+=amt;
+  var j=obj(obj(F.jobs)[p.name]);
+  return{name:p.name==null?'':String(p.name),job:p.job||j.job||'',sub_job:p.sub_job||j.sub_job||'',
+   job_level:num(p.job_level)||num(j.job_level),sub_job_level:num(p.sub_job_level)||num(j.sub_job_level),
+   amount:amt,sc:num(p.sc_damage),scCount:int(p.sc_count),deaths:int(p.deaths),
+   active:Math.max(0,Math.min(100,num(p.active_secs)*100/dur)),
+   buckets:arr(p[metric+'_b']).slice(0,86400).map(function(v){return num(v);})};})
+  .filter(function(r){return r.amount>0||metric=='dealt';});
+ rs.sort(function(a,b){return b.amount-a.amount||a.name.localeCompare(b.name);});
+ rs.forEach(function(r,i){r.color=COLORS[i%COLORS.length];
+  r.pct=total?r.amount*100/total:0;r.dps=r.amount/dur;});
+ return{rows:rs,total:total,dur:dur};}
+function tableHtml(F,metric,unit){
+ var d=metricRows(F,metric),max=d.rows.length?d.rows[0].amount:1,showSc=metric=='dealt';
+ var h='<table><thead><tr><th>Share %</th><th>Name</th><th class="amt">Amount</th>'+(showSc?'<th>Skillchain</th>':'')+'<th>Active</th><th>'+esc(unit)+'</th><th>Deaths</th></tr></thead><tbody>';
+ d.rows.forEach(function(r){
+  var bar=max>0?Math.max(0,Math.min(100,r.amount*100/max)):0;
+  h+='<tr><td class="parse" style="color:'+parseColor(r.pct)+'">'+Math.round(num(r.pct))+'</td><td style="color:'+r.color+'">'+esc(r.name)+(r.job?' <span class="note">'+esc(jobLabel(r))+'</span>':'')+
+  '</td><td class="amt"><span class="pct">'+num(r.pct).toFixed(2)+'%</span><span class="barwrap"><span class="bar" style="width:'+
+  bar+'%;background:'+r.color+'"></span></span>'+fmtAmt(r.amount)+
+  '</td>'+(showSc?'<td class="num">'+(r.sc?fmtN(r.sc)+(r.scCount?' x'+int(r.scCount):''):'—')+'</td>':'')+
+  '<td class="num">'+num(r.active).toFixed(2)+'%</td><td class="dps">'+fmtN(r.dps)+'</td><td class="num">'+int(r.deaths)+'</td></tr>';});
+ var scTot=d.rows.reduce(function(s2,r){return s2+num(r.sc);},0);
+ h+='<tr class="total"><td class="parse" style="color:#e8d44d">100</td><td>Total</td><td class="amt"><span class="pct">100%</span>'+fmtAmt(d.total)+
+  '</td>'+(showSc?'<td class="num">'+fmtN(scTot)+'</td>':'')+'<td class="num">'+int(d.dur)+'s</td><td class="dps">'+fmtN(d.total/d.dur)+'</td><td></td></tr></tbody></table>';
+ return h;}
+function deathsHtml(F){F=obj(F);
+ var h='<table><thead><tr><th>Time</th><th>Name</th><th>Cause</th><th>Death recap (last 15s)</th></tr></thead><tbody>';
+ if(!arr(F.deaths).length)h+='<tr><td colspan="4">No deaths. Clean.</td></tr>';
+ arr(F.deaths).forEach(function(d){d=obj(d);
+  h+='<tr><td>'+esc(d.at)+'</td><td>'+esc(d.name)+'</td><td>'+esc(d.cause)+'</td><td>'+
+  (arr(d.recap).length?arr(d.recap).map(function(x){return esc(x);}).join('<br>')
+   :'<span class="note">no recap recorded</span>')+'</td></tr>';});
+ return h+'</tbody></table>';}
+function normalizeSc(F){
+ // Pre-v1.10.8 uploads credited the same skillchain to every
+ // participant (Darksyn 35,337 x4 + Rygor 30,626 x3 = one set
+ // of chains counted twice, total 217k). Remove duplicate SC
+ // events (same amount within 2s) from the duplicate holder's
+ // dealt/SC/parse/buckets for display. New uploads have no
+ // duplicates, so this is a no-op there. All amounts coerced:
+ // a crafted fight.json cannot smuggle strings into the math.
+ if(!F||typeof F!='object'||F._scNorm)return F;F._scNorm=1;
+ var seen=[],dups=[];
+ arr(F.events).forEach(function(ev){ev=obj(ev);
+  var amt=num(ev.amt),at=num(ev.at);
+  if(ev.kind!='skillchain'||!(amt>0))return;
+  var dup=seen.some(function(s){return s.amt===amt&&Math.abs(s.at-at)<=2;});
+  if(dup)dups.push({who:ev.who,amt:amt,at:at});else seen.push({amt:amt,at:at});});
+ dups.forEach(function(ev){
+  var p=arr(F.party).filter(function(x){return obj(x).name===ev.who;})[0];
+  if(!p)return;
+  p.dealt=Math.max(0,num(p.dealt)-ev.amt);
+  p.sc_damage=Math.max(0,num(p.sc_damage)-ev.amt);
+  p.sc_count=Math.max(0,num(p.sc_count)-1);
+  if(obj(p.parse).skillchain){
+   p.parse.skillchain.damage=Math.max(0,num(p.parse.skillchain.damage)-ev.amt);
+   p.parse.skillchain.tally=Math.max(0,num(p.parse.skillchain.tally)-1);}
+  var b=arr(p.dealt_b),at=int(ev.at);
+  for(var s=Math.max(0,at-1);s<=at+1;s++){
+   if(num(b[s])>=ev.amt){b[s]=num(b[s])-ev.amt;break;}}});
+ return F;}
+function wsRows(F){
+ // v1.10.8 ws_all: every friendly's WS. Older uploads only
+ // have the uploader's ws_efficiency + ws timeline events -
+ // rebuild rows from events so the tab is not empty on the
+ // other client's copy of the same fight. Every numeric field
+ // is coerced here so renderers never interpolate raw JSON.
+ F=obj(F);
+ function clean(w){w=obj(w);return{at:num(w.at),who:w.who,name:w.name,
+  dmg:num(w.dmg),sc:num(w.sc),tp:num(w.tp),miss:!!w.miss,
+  interval:(w.interval==null?null:num(w.interval))};}
+ if(arr(F.ws_all).length)return arr(F.ws_all).map(clean);
+ var scByKey={};
+ arr(F.events).forEach(function(ev){ev=obj(ev);
+  if(ev.kind=='skillchain'){
+   var k=String(ev.who)+'@'+num(ev.at);
+   if(!(k in scByKey))scByKey[k]=num(ev.amt);}});
+ var lastByWho={},rows=[];
+ arr(F.events).forEach(function(ev){ev=obj(ev);
+  if(ev.kind!='ws')return;
+  var at=num(ev.at),who=String(ev.who==null?'':ev.who);
+  var interval=(who in lastByWho)?at-lastByWho[who]:null;
+  lastByWho[who]=at;
+  rows.push({at:at,who:ev.who,name:ev.detail,dmg:num(ev.amt),
+   sc:scByKey[who+'@'+at]||0,tp:0,miss:false,interval:interval});});
+ var e=obj(F.ws_efficiency),me=(obj(F.self_job).name)||F.uploader;
+ if(arr(e.list).length&&rows.length){
+  var used={};
+  arr(e.list).forEach(function(w){w=obj(w);
+   for(var i=0;i<rows.length;i++){
+    if(used[i]||rows[i].who!==me)continue;
+    if(rows[i].at===num(w.at)&&rows[i].name===w.name){
+     used[i]=1;rows[i].tp=num(w.tp);rows[i].sc=num(w.sc)||rows[i].sc;
+     rows[i].miss=!!w.miss;break;}}});}
+ if(!rows.length&&arr(e.list).length){
+  rows=arr(e.list).map(function(w){w=obj(w);return clean({at:w.at,who:me,
+   name:w.name,dmg:w.dmg,sc:w.sc,tp:w.tp,miss:w.miss,interval:w.interval});});}
+ return rows;}
+function wsHtml(F){F=obj(F||window.F);
+ var e=obj(F.ws_efficiency),rows=wsRows(F);
+ if(!rows.length){
+  var any=arr(F.party).filter(function(p){
+   return obj(obj(p).parse).ws&&num(obj(obj(p).parse).ws.tally);});
+  if(any.length){
+   var fh='<p class="note">No per-WS rows in this upload; weapon skill totals from parse data (TP not captured):</p>';
+   any.forEach(function(p){p=obj(p);var ws=obj(obj(p.parse).ws);
+    fh+='<h3>'+esc(p.name)+'</h3><p>WS x'+int(ws.tally)+
+     ' &middot; total '+fmtN(ws.damage)+' dmg &middot; misses '+int(ws.miss)+'</p>';
+    fh+='<table><thead><tr><th>WS</th><th>Uses</th><th>Damage</th><th>Avg</th><th>Max</th><th>Miss</th></tr></thead><tbody>';
+    Object.keys(obj(ws.abilities)).map(function(k){return{name:k,a:obj(ws.abilities[k])};})
+     .sort(function(x,y){return num(y.a.damage)-num(x.a.damage);})
+     .forEach(function(row){var a=row.a;
+      fh+='<tr><td>'+esc(row.name)+'</td><td>'+int(a.tally)+'</td><td class="num">'+fmtN(a.damage)+
+       '</td><td class="num">'+fmtN(num(a.damage)/Math.max(1,num(a.tally)-num(a.miss)))+
+       '</td><td class="num">'+fmtN(a.max)+'</td><td>'+int(a.miss)+'</td></tr>';});
+    fh+='</tbody></table>';});
+   return fh;}
+  return '<p class="note">No weapon skills recorded in this fight.</p>';}
+ var h='';
+ if(num(e.count))h+='<p>'+esc((obj(F.self_job).name)||F.uploader||'Uploader')+
+  ': WS x'+int(e.count)+' &middot; avg '+fmtN(e.avg_dmg)+' dmg &middot; <b>'+
+  fmtN(e.dmg_per_1000tp)+' dmg/1000 TP</b> &middot; avg TP '+fmtN(e.avg_tp)+
+  ' &middot; misses '+int(e.misses)+' &middot; held 2000+ TP x'+int(e.held_2000)+'</p>';
+ h+='<p class="note">All party weapon skills. TP is only observable for the recording character.</p>';
+ h+='<table><thead><tr><th>At</th><th>Who</th><th>WS</th><th>Damage</th><th>SC</th><th>TP</th><th>dmg/1000TP</th><th>Interval</th></tr></thead><tbody>';
+ rows.forEach(function(w){
+  h+='<tr><td>'+fmtT(w.at)+'</td><td>'+esc(w.who||'')+'</td><td>'+esc(w.name)+(w.miss?' MISS':'')+
+  '</td><td class="num">'+fmtN(w.dmg)+'</td><td class="num">'+fmtN(w.sc)+
+  '</td><td class="num">'+(w.tp?fmtN(w.tp):'-')+'</td><td class="num">'+
+  (w.tp?fmtN((w.dmg+w.sc)/(w.tp/1000)):'-')+'</td><td class="num">'+
+  (w.interval==null?'-':int(w.interval)+'s')+'</td></tr>';});
+ return h+'</tbody></table>';}
+function buffsHtml(F){F=obj(F);
+ var dur=Math.min(86400,Math.max(1,num(F.sample_secs)||num(F.duration)||1));
+ var groups=obj(F.party_buffs);
+ if(!Object.keys(groups).length&&Object.keys(obj(F.buffs)).length)groups={'You':obj(F.buffs)};
+ var h='<p class="note">Buff uptime by player (trust buffs may not be reported).</p>';
+ var names=Object.keys(groups).sort();
+ if(!names.length)return h+'<p>No buff data.</p>';
+ function buffTable(who,map,color){
+  var bs=Object.keys(obj(map)).map(function(k){return{name:k,secs:num(map[k])};})
+   .sort(function(a,b){return b.secs-a.secs;});
+  if(!bs.length)return '';
+  var t='<h3>'+esc(who)+'</h3><table><thead><tr><th>Buff</th><th class="amt">Uptime</th></tr></thead><tbody>';
+  bs.forEach(function(b){var p=Math.max(0,Math.min(100,b.secs*100/dur));
+   t+='<tr><td>'+esc(b.name)+'</td><td class="amt"><span class="pct">'+p.toFixed(1)+
+   '%</span><span class="barwrap"><span class="bar" style="width:'+p+'%;background:'+color+'"></span></span>'+
+   int(b.secs)+'s</td></tr>';});
+  return t+'</tbody></table>';}
+ names.forEach(function(who){h+=buffTable(who,groups[who],'#7cb342');});
+ var dg=obj(F.party_debuffs),dn=Object.keys(dg).filter(function(k){return Object.keys(obj(dg[k])).length;}).sort();
+ if(dn.length){h+='<h3>Debuff uptime by player</h3>';
+  dn.forEach(function(who){h+=buffTable(who,dg[who],'#e87fb1');});}
+ return h;
+}
+function idleGaps(F,p){F=obj(F);p=obj(p);
+ var dur=Math.min(86400,Math.max(0,int(F.duration))),gaps=[],start=null;
+ for(var s=0;s<dur;s++){var v=num(arr(p.dealt_b)[s]);
+  if(v<=0&&start===null)start=s;
+  if((v>0||s==dur-1)&&start!==null){var end=v>0?s:s+1;
+   if(end-start>=5)gaps.push(fmtT(start)+'-'+fmtT(end)+' ('+(end-start)+'s)');start=null;}}
+ return gaps;}
+function timelineHtml(F){F=obj(F);
+ var dur=Math.min(86400,Math.max(1,num(F.duration)||1));
+ var h='<h3>Phases</h3>';
+ if(!arr(F.phases).length)h+='<p class="note">No phase markers. In game: //coach phase Aminon 75% at each phase change.</p>';
+ else{h+='<table><thead><tr><th>At</th><th>Phase</th><th>Phase DPS (to next)</th></tr></thead><tbody>';
+  arr(F.phases).forEach(function(ph,i){ph=obj(ph);
+   var at=Math.max(0,int(ph.at));
+   var end=i+1<arr(F.phases).length?Math.max(at,int(obj(arr(F.phases)[i+1]).at)):dur,tot=0;
+   arr(F.party).forEach(function(p){var b=arr(obj(p).dealt_b);
+    for(var s=at;s<Math.min(end,86400);s++)tot+=num(b[s]);});
+   h+='<tr><td>'+fmtT(at)+'</td><td>'+esc(ph.name)+'</td><td>'+fmtN(tot/Math.max(1,end-at))+'</td></tr>';});
+  h+='</tbody></table>';}
+ h+='<h3>Idle gaps per player (5s+ no damage)</h3><table><thead><tr><th>Name</th><th>Gaps</th></tr></thead><tbody>';
+ arr(F.party).forEach(function(p){p=obj(p);var g=idleGaps(F,p);
+  h+='<tr><td>'+esc(p.name)+'</td><td>'+(g.length?g.join(', '):'none')+'</td></tr>';});
+ h+='</tbody></table><h3>Mechanic timeline</h3><p>'+
+  ['all','mechanic','ws','ja','skillchain','death','spike'].map(function(k){
+   return '<button class="btn ghost" data-tl="'+k+'"'+(tlFilter==k?' style="color:#fff;border-color:#7ec8f7"':'')+'>'+k+'</button>';}).join(' ')+'</p>'+
+  '<table><thead><tr><th>At</th><th>Kind</th><th>Who</th><th>Detail</th><th>Amount</th></tr></thead><tbody>';
+ var seenSc={},shown=0;
+ arr(F.events).filter(function(ev){return tlFilter=='all'||obj(ev).kind==tlFilter;}).forEach(function(ev){ev=obj(ev);
+  var amt=num(ev.amt),at=num(ev.at);
+  if(ev.kind=='skillchain'){
+   // pre-v1.10.8 uploads credited the same SC to every
+   // participant; show it once
+   var k=amt+'@'+Math.round(at/2);
+   if(seenSc[k])return;seenSc[k]=1;}
+  var detail=ev.detail==null?'':String(ev.detail);
+  if(ev.kind=='skillchain'&&detail&&detail.indexOf('(')<0&&
+     ['Light','Darkness','Gravitation','Fragmentation','Distortion','Fusion','Compression','Liquefaction','Induration','Reverberation','Transfixion','Scission','Detonation','Impaction','Radiance','Umbra'].indexOf(detail)<0)
+   detail='closed by '+detail;
+  shown++;
+  h+='<tr><td>'+fmtT(at)+'</td><td>'+esc(ev.kind)+'</td><td>'+esc(ev.who)+'</td><td>'+esc(detail)+'</td><td class="num">'+(amt?fmtN(amt):'')+'</td></tr>';});
+ if(!shown)h+='<tr><td colspan="5">No timeline events recorded.</td></tr>';
+ return h+'</tbody></table>';}
+function compareHtml(F){
+ var hideBest=F.features&&F.features.bestkill===false;
+ return '<h3>Compare another fight</h3>'+
+  '<p class="note">Second fight.json (e.g. last Aminon kill): white dashed total overlay on Damage Done + kill-speed/per-player DPS deltas. '+
+  'Or compare against the best (fastest) uploaded kill of the same target + category'+(diffOf(F)?' + difficulty':'')+'.</p>'+
+  (hideBest?'<p class="note">bestkill feature is off for this fight.</p>':
+   '<p><button class="btn" id="bestkill" type="button">Compare best kill</button> <span class="note" id="beststatus"></span></p>')+
+  '<p><input type="file" id="cmpfile" accept=".json,application/json"></p><div id="cmpout"></div>';}
+function normTarget(t){return String(t==null?'':t).toLowerCase().replace(/\s+/g,' ').trim();}
+function bestKillMeta(){
+ var F=curFight;if(!F||!metas.length)return null;
+ var cat=KNOWN_CATS.indexOf(F.category)>=0?F.category:(curMeta?metaCat(curMeta):'Other');
+ var cands=metas.filter(function(m){
+  return !m.session&&durOf(m)>0&&metaCat(m)==cat&&
+   (!diffOf(F)||diffOf(m)==diffOf(F))&&
+   normTarget(m.target)==normTarget(F.target)&&
+   (!curMeta||m.id!=curMeta.id)&&
+   !(num(m.started)&&num(F.started)&&num(m.started)==num(F.started));});
+ cands.sort(function(a,b){return (durOf(a)-durOf(b))||(dpsOf(b)-dpsOf(a));});
+ return cands[0]||null;}
+function compareWith(o){
+ normalizeSc(o);var F=obj(curFight),out=document.getElementById('cmpout');
+ try{
+  if(!o||!Array.isArray(o.party))throw new Error('Not a BattleCoach fight.json (no party array).');
+  var oDur=Math.min(86400,Math.max(1,num(o.duration)||1));
+  var fDur=Math.min(86400,Math.max(1,num(F.duration)||1));
+  var tb=[];for(var s=0;s<oDur;s++){var v=0;
+   arr(o.party).forEach(function(p){v+=num(arr(obj(p).dealt_b)[s]);});tb.push(v);}
+  cmpFight={data:o,total_b:tb};
+  var curTot=0;arr(F.party).forEach(function(p){curTot+=num(obj(p).dealt);});
+  var cmpTot=0;arr(o.party).forEach(function(p){cmpTot+=num(obj(p).dealt);});
+  var h='<p>Kill speed: this '+fmtT(fDur)+' ('+fmtN(curTot/fDur)+
+   ' DPS) vs compare '+fmtT(oDur)+' ('+fmtN(cmpTot/oDur)+' DPS), delta '+
+   int(fDur-oDur)+'s. White dashed = compare total (Damage Done tab).</p>';
+  h+='<table><thead><tr><th>Name</th><th>This DPS</th><th>Compare DPS</th><th>Delta</th></tr></thead><tbody>';
+  var byName={};arr(o.party).forEach(function(p){byName[obj(p).name]=obj(p);});
+  arr(F.party).forEach(function(p){p=obj(p);var c=byName[p.name];
+   var a=num(p.dealt)/fDur,b=c?num(c.dealt)/oDur:0;
+   h+='<tr><td>'+esc(p.name)+'</td><td class="num">'+fmtN(a)+'</td><td class="num">'+(c?fmtN(b):'-')+
+    '</td><td class="num">'+(c?fmtN(a-b):'-')+'</td></tr>';});
+  if(out)out.innerHTML=h+'</tbody></table>';
+  if(curTab=='dealt')drawGraph();
+ }catch(e){if(out)out.innerHTML='<p class="err">'+esc(e.message)+'</p>';}}
+function compareBestKill(){
+ var st=document.getElementById('beststatus');
+ if(!curFight){if(st)st.textContent='View a fight first.';return;}
+ var m=bestKillMeta();
+ if(!m){if(st)st.textContent='No other uploaded kill of this target + category'+(diffOf(curFight)?' + difficulty '+diffOf(curFight):'')+' to compare.';return;}
+ if(st)st.textContent='Loading best kill: '+(m.player||'')+' '+fmtT(m.duration)+'...';
+ jsonp({fight:m.id}).then(function(data){
+  if(!data||!data.fight)throw new Error('best kill fight not found on receiver');
+  compareWith(data.fight);
+  var st2=document.getElementById('beststatus');
+  if(st2)st2.textContent='Compared vs best other kill: '+(m.player||'Unknown')+' '+fmtT(m.duration)+' ('+fmtN(dpsOf(m))+' DPS).';
+ }).catch(function(e){var st2=document.getElementById('beststatus');if(st2)st2.textContent=e.message;});}
+var FIGHT_TABS=[['dealt','Damage Done'],['taken','Damage Taken'],['healed','Healing'],
+ ['deaths','Deaths'],['buffs','Buffs'],['ws','WS'],['parse','Parse'],
+ ['timeline','Timeline'],['compare','Compare']];
+function renderFight(F,m){
+ normalizeSc(F);curFight=F;curMeta=m||null;curTab='dealt';shownLines={};cmpFight=null;tlFilter='all';
+ var _tot=0;arr(obj(F).party).forEach(function(p){_tot+=num(obj(p).dealt);});
+ var _sub=document.getElementById('fightSub');
+ if(_sub)_sub.textContent+=' · normalized total '+fmtN(_tot/Math.max(1,num(obj(F).duration)||1))+' DPS';
+ var h='<nav class="tabs" id="fightTabs">'+FIGHT_TABS.map(function(t){
+   return '<button data-ft="'+t[0]+'"'+(t[0]==curTab?' class="on"':'')+'>'+t[1]+'</button>';}).join('')+'</nav>'+
+  '<div id="graphwrap"><div class="legend" id="legend"></div>'+
+  '<canvas id="cv" width="1200" height="320"></canvas><div id="tooltip"></div></div>'+
+  '<div class="tabpanel" id="tabbody"></div>';
+ document.getElementById('fightBody').innerHTML=h;
+ document.getElementById('fightTabs').addEventListener('click',function(e){
+  var b=e.target.closest('[data-ft]');if(!b)return;
+  curTab=b.dataset.ft;renderTab();});
+ renderTab();}
+function renderTab(){
+ var F=curFight;if(!F)return;
+ document.querySelectorAll('#fightTabs button').forEach(function(b){
+  b.classList.toggle('on',b.dataset.ft==curTab);});
+ var graphTabs={dealt:1,taken:1,healed:1};
+ document.getElementById('graphwrap').style.display=graphTabs[curTab]?'':'none';
+ var units={dealt:'DPS',taken:'Taken/s',healed:'HPS'};
+ var body=document.getElementById('tabbody');
+ body.innerHTML=
+  curTab=='deaths'?deathsHtml(F):
+  curTab=='buffs'?buffsHtml(F):
+  curTab=='ws'?wsHtml(F):
+  curTab=='parse'?parseHtml(F):
+  curTab=='timeline'?timelineHtml(F):
+  curTab=='compare'?compareHtml(F):
+  tableHtml(F,curTab,units[curTab]);
+ if(curTab=='timeline'){
+  body.querySelectorAll('[data-tl]').forEach(function(b){
+   b.addEventListener('click',function(){tlFilter=b.dataset.tl;renderTab();});});}
+ if(curTab=='compare'){
+  var bk=document.getElementById('bestkill');
+  if(bk)bk.addEventListener('click',compareBestKill);
+  var cf=document.getElementById('cmpfile');
+  if(cf)cf.addEventListener('change',function(){
+   var file=this.files[0];if(!file)return;
+   file.text().then(function(t){compareWith(JSON.parse(t));});});
+  if(cmpFight)compareWith(cmpFight.data);}
+ if(graphTabs[curTab])drawGraph();}
+function rolling(buckets,dur){
+ var out=[],sum=0,b=arr(buckets);
+ for(var s=0;s<dur;s++){sum+=num(b[s]);
+  if(s>=10)sum-=num(b[s-10]);
+  out.push(sum/Math.min(10,s+1));}
+ return out;}
+function drawGraph(){
+ var F=curFight,metric=curTab;
+ var d=metricRows(F,metric),rows=d.rows,dur=Math.round(d.dur);
+ var tot=[];for(var s=0;s<dur;s++){var v=0;rows.forEach(function(r){v+=r.buckets[s]||0;});tot.push(v);}
+ var series=[{name:'Total',color:'#7ec8f7',data:rolling(tot,dur)}]
+  .concat(rows.map(function(r){return{name:r.name,color:r.color,data:rolling(r.buckets,dur)};}));
+ if(cmpFight&&metric=='dealt')
+  series.push({name:'Compare',color:'#ffffff',dashed:true,data:rolling(cmpFight.total_b,dur)});
+ if(arr(F.boss_hp).length)
+  series.push({name:'Boss HP%',color:'#ff8a8a',boss:true,data:[]});
+ series.forEach(function(sr){
+  var k=metric+':'+sr.name;
+  if(shownLines[k]===undefined)shownLines[k]=true;});
+ var legend=document.getElementById('legend');
+ legend.innerHTML=series.map(function(sr){
+  var on=shownLines[metric+':'+sr.name];
+  return '<span data-line="'+esc(sr.name)+'" style="color:'+(on?sr.color:'#666')+'">'+
+   '<span class="dash" style="background:'+(on?sr.color:'#444')+'"></span>'+esc(sr.name)+'</span>';}).join('');
+ legend.onclick=function(e){var el=e.target.closest('[data-line]');if(!el)return;
+  var k=metric+':'+el.dataset.line;shownLines[k]=!shownLines[k];drawGraph();};
+ var cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+ var W=cv.width,H=cv.height,padL=56,padR=52,padT=12,padB=26;
+ var max=1;series.forEach(function(sr){if(!sr.boss&&shownLines[metric+':'+sr.name])
+  sr.data.forEach(function(v){if(v>max)max=v;});});
+ function X(s){return padL+(W-padL-padR)*(dur<=1?0:s/(dur-1));}
+ function Y(v){return padT+(H-padT-padB)*(1-v/max);}
+ ctx.clearRect(0,0,W,H);
+ ctx.strokeStyle='#232d3a';ctx.fillStyle='#93a5b8';ctx.font='12px Segoe UI';
+ for(var g=0;g<=4;g++){var v=max*g/4,y=Y(v);
+  ctx.beginPath();ctx.moveTo(padL,y);ctx.lineTo(W-padR,y);ctx.stroke();
+  ctx.fillText(v>=1000?Math.round(v/100)/10+'k':fmtN(v),W-padR+8,y+4);}
+ ctx.save();ctx.translate(13,H/2);ctx.rotate(-Math.PI/2);
+ ctx.fillStyle='#c7d2df';ctx.textAlign='center';
+ ctx.fillText(metric=='healed'?'HPS':metric=='taken'?'Taken/s':'DPS',0,0);
+ ctx.restore();ctx.textAlign='left';
+ var step=dur>240?60:(dur>90?30:10);
+ for(var t=0;t<=dur;t+=step)ctx.fillText(fmtT(t),X(t)-12,H-8);
+ arr(F.phases).forEach(function(ph){ph=obj(ph);var x=padL+(W-padL-padR)*num(ph.at)/dur;
+  ctx.strokeStyle='#fdd835';ctx.setLineDash([4,4]);ctx.beginPath();
+  ctx.moveTo(x,padT);ctx.lineTo(x,H-padB);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#fdd835';ctx.fillText(String(ph.name==null?'':ph.name),x+3,padT+12);ctx.fillStyle='#93a5b8';});
+ series.forEach(function(sr){
+  if(!shownLines[metric+':'+sr.name])return;
+  if(sr.boss){
+   ctx.strokeStyle=sr.color;ctx.setLineDash([3,3]);ctx.lineWidth=1.6;ctx.beginPath();
+   arr(F.boss_hp).forEach(function(p,i){p=obj(p);var x=padL+(W-padL-padR)*num(p.at)/dur,
+    y=padT+(H-padT-padB)*(1-num(p.hpp)/100);
+    i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+   ctx.stroke();ctx.setLineDash([]);return;}
+  ctx.strokeStyle=sr.color;ctx.lineWidth=sr.name=='Total'?2.4:1.6;
+  ctx.setLineDash(sr.dashed?[6,4]:[]);ctx.beginPath();
+  sr.data.forEach(function(v,i){if(i==0)ctx.moveTo(X(i),Y(v));else ctx.lineTo(X(i),Y(v));});
+  ctx.stroke();ctx.setLineDash([]);});
+ var tip=document.getElementById('tooltip');
+ cv.onmousemove=function(e){
+  var rect=cv.getBoundingClientRect();
+  var x=(e.clientX-rect.left)*W/rect.width;
+  var s=Math.max(0,Math.min(dur-1,Math.round((x-padL)/(W-padL-padR)*(dur-1))));
+  drawGraph();
+  var px=X(s);
+  ctx.strokeStyle='#aaa';ctx.lineWidth=1;ctx.beginPath();
+  ctx.moveTo(px,padT);ctx.lineTo(px,H-padB);ctx.stroke();
+  var lines=series.filter(function(sr){return !sr.boss&&shownLines[metric+':'+sr.name];})
+   .map(function(sr){return{name:sr.name,color:sr.color,v:sr.data[s]||0};})
+   .sort(function(a,b){return b.v-a.v;});
+  lines.forEach(function(l){
+   ctx.fillStyle=l.color;ctx.beginPath();
+   ctx.arc(px,Y(l.v),l.name=='Total'?4:3,0,7);ctx.fill();});
+  if(arr(F.boss_hp).length&&shownLines[metric+':Boss HP%']){
+   var bp=null;arr(F.boss_hp).forEach(function(p){if(num(obj(p).at)<=s)bp=obj(p);});
+   if(bp)lines.push({name:'Boss HP%',color:'#ff8a8a',v:num(bp.hpp),suffix:'%'});}
+  var unit=metric=='healed'?' HPS':metric=='taken'?' /s':' DPS';
+  tip.innerHTML='<div class="tt-time">'+fmtT(s)+'</div>'+lines.map(function(l){
+   return '<div class="tt-row"><span style="color:'+l.color+'">'+esc(l.name)+
+    '</span><span>'+fmtN(l.v)+(l.suffix||unit)+'</span></div>';}).join('');
+  tip.style.display='block';
+  tip.style.left=Math.min(rect.width-170,(e.clientX-rect.left)+16)+'px';
+  tip.style.top=((e.clientY-rect.top)+12)+'px';};
+ cv.onmouseleave=function(){tip.style.display='none';drawGraph();};}
+
+/* ---------- beta request + config ---------- */
+var bServer=document.getElementById('bServer');
+bServer.innerHTML=SERVERS.map(function(s){return '<option>'+esc(s)+'</option>';}).join('');
+function requestText(){
+ var name=document.getElementById('bName').value.trim()||'(character)';
+ return 'BattleCoach closed beta key request\nCharacter: '+name+
+  '\nServer: '+bServer.value+
+  '\nMain job(s): '+(document.getElementById('bJobs').value.trim()||'-')+
+  '\nContact: '+(document.getElementById('bContact').value.trim()||'-');}
+function refreshPreview(){document.getElementById('requestPreview').textContent=requestText();}
+['bName','bJobs','bContact'].forEach(function(id){
+ document.getElementById(id).addEventListener('input',refreshPreview);});
+bServer.addEventListener('change',refreshPreview);refreshPreview();
+document.getElementById('copyRequest').onclick=function(){
+ var msg=document.getElementById('betaMsg');
+ if(navigator.clipboard&&navigator.clipboard.writeText)
+  navigator.clipboard.writeText(requestText()).then(function(){
+   msg.textContent='Copied — send it to Darthjohnboy.';},
+   function(){msg.textContent='Copy failed — select the text below manually.';});
+ else msg.textContent='Select the text below and copy it manually.';};
+document.getElementById('downloadConfig').onclick=function(){
+ var name=document.getElementById('bName').value.trim()||'YourCharacter';
+ var keys={};keys[name]='PASTE-YOUR-KEY-HERE';
+ var cfg={player:name,url:API_URL,keys:keys,helper_auto_update:true};
+ var blob=new Blob([JSON.stringify(cfg,null,2)+'\n'],{type:'application/json'});
+ var a=document.createElement('a');a.href=URL.createObjectURL(blob);
+ a.download='upload_config.json';document.body.appendChild(a);a.click();
+ setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},500);
+ document.getElementById('betaMsg').textContent=
+  'Config downloaded — paste your issued key into the keys map, save to addons/battlecoach/data/upload_config.json';};
+
+
+/* ---------- admin delete (same flow/storage as charts.html) ----------
+   Only Darthjohnboy and Stoutheart, server-side whitelist + key check;
+   admins can delete any log. Key entered in a modal (password field), kept in memory;
+   only stored in localStorage (same keys as charts.html, so a key
+   remembered there works here) if "Remember admin delete key (DELETE_KEY)" is ticked,
+   and only after a delete with it succeeds. A failed delete clears
+   it. Apps Script sends no CORS headers, so POST is no-cors/opaque;
+   success verified by re-listing and checking the fight is gone. */
+var _delKey=null,_delKeyPlayer=null;
+var DELKEY_STORE='battlecoach_delete_keys',DELKEY_OPTIN='battlecoach_remember_delete_key';
+var DELETE_ADMINS=['Darthjohnboy','Stoutheart'];
+function delStatus(t){var el=document.getElementById('deleteStatus');
+ if(el)el.textContent=t;}
+function delKeysStored(){
+ try{var o=JSON.parse(localStorage.getItem(DELKEY_STORE)||'{}');
+  return (o&&typeof o=='object')?o:{};}catch(e){return{};}
+}
+function delKeyRememberOn(){
+ var box=document.getElementById('rememberdelkey');
+ return !!(box&&box.checked);
+}
+function delKeyUi(){
+ var stored=delKeysStored(),has=Object.keys(stored).length>0,optin=false;
+ try{optin=localStorage.getItem(DELKEY_OPTIN)=='1';}catch(e){}
+ var box=document.getElementById('rememberdelkey');
+ if(box)box.checked=optin||has;
+ var btn=document.getElementById('cleardelkey');
+ if(btn)btn.style.display=has?'':'none';
+}
+function delKeyClearAll(){
+ try{localStorage.removeItem(DELKEY_STORE);
+  localStorage.removeItem(DELKEY_OPTIN);}catch(e){}
+ _delKey=null;_delKeyPlayer=null;
+ var box=document.getElementById('rememberdelkey');
+ if(box)box.checked=false;
+ delKeyUi();
+}
+function delKeyForget(player){
+ var stored=delKeysStored();
+ if(stored[player]){delete stored[player];
+  try{if(Object.keys(stored).length)
+    localStorage.setItem(DELKEY_STORE,JSON.stringify(stored));
+   else localStorage.removeItem(DELKEY_STORE);}catch(e){}}
+ if(_delKeyPlayer==player){_delKey=null;_delKeyPlayer=null;}
+ delKeyUi();
+}
+function delKeyRemember(player,key){
+ if(!delKeyRememberOn())return;
+ var stored=delKeysStored();stored[player]=key;
+ try{localStorage.setItem(DELKEY_STORE,JSON.stringify(stored));
+  localStorage.setItem(DELKEY_OPTIN,'1');}catch(e){}
+ delKeyUi();
+}
+document.getElementById('rememberdelkey').addEventListener('change',function(){
+ if(this.checked){
+  try{localStorage.setItem(DELKEY_OPTIN,'1');}catch(e){}
+  if(_delKey&&_delKeyPlayer)delKeyRemember(_delKeyPlayer,_delKey);
+  delStatus('Admin DELETE_KEY will be remembered on this browser after your next successful delete.');
+ }else{
+  delKeyClearAll();
+  delStatus('Remembered admin DELETE_KEY cleared from this browser.');
+ }
+ delKeyUi();
+});
+document.getElementById('cleardelkey').addEventListener('click',function(){
+ delKeyClearAll();
+ delStatus('Remembered admin DELETE_KEY cleared from this browser.');
+});
+delKeyUi();
+/* Delete modal: built with createElement/textContent only (no
+   innerHTML), password-type key input, remember opt-in. The key is
+   never rendered, logged, or put in a URL. */
+function showDeleteModal(summary,storedAdmin,storedKey,onConfirm,onClear){
+ var old=document.getElementById('delmodal');if(old)old.remove();
+ var ov=document.createElement('div');ov.id='delmodal';
+ ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:9999;display:flex;align-items:center;justify-content:center';
+ var box=document.createElement('div');
+ box.style.cssText='background:#161616;color:#ddd;border:1px solid #444;border-radius:6px;padding:20px;max-width:420px;width:90%;font-family:Segoe UI,Arial,sans-serif';
+ function el(tag,text,css){var e=document.createElement(tag);
+  if(text)e.textContent=text;if(css)e.style.cssText=css;box.appendChild(e);return e;}
+ el('h3','Delete this fight?','margin:0 0 8px;color:#fff');
+ el('p',summary,'margin:0 0 12px;color:#bbb');
+ var adminSel=null,keyIn=null;
+ if(storedKey){
+  el('p','Using remembered admin DELETE_KEY for '+storedAdmin+'.',
+   'margin:0 0 12px;color:#7ee787');
+ }else{
+  el('label','Admin player','display:block;margin:0 0 4px;color:#999');
+  adminSel=document.createElement('select');
+  adminSel.style.cssText='width:100%;background:#0f0f0f;color:#ddd;border:1px solid #444;padding:8px;margin:0 0 10px';
+  DELETE_ADMINS.forEach(function(a){var o=document.createElement('option');
+   o.value=a;o.textContent=a;adminSel.appendChild(o);});
+  adminSel.value=DELETE_ADMINS[0];box.appendChild(adminSel);
+  el('label','Admin DELETE_KEY (not your upload key)',
+   'display:block;margin:0 0 4px;color:#999');
+  keyIn=document.createElement('input');keyIn.type='password';
+  keyIn.autocomplete='off';keyIn.id='delmodalkey';
+  keyIn.style.cssText='width:100%;box-sizing:border-box;background:#0f0f0f;color:#ddd;border:1px solid #444;padding:8px;margin:0 0 10px';
+  box.appendChild(keyIn);
+ }
+ var remLabel=el('label',null,'display:block;margin:0 0 12px;color:#bbb;cursor:pointer');
+ var rem=document.createElement('input');rem.type='checkbox';
+ rem.id='delmodalremember';
+ rem.checked=storedKey?true:delKeyRememberOn();
+ remLabel.appendChild(rem);
+ remLabel.appendChild(document.createTextNode(
+  ' Remember delete key on this browser'));
+ var err=el('p','','margin:0 0 8px;color:#ff8a8a;min-height:1em');
+ var row=el('div',null,'display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap');
+ function btn(text,css){var b=document.createElement('button');b.type='button';
+  b.textContent=text;b.style.cssText=css;row.appendChild(b);return b;}
+ var base='border:1px solid #555;border-radius:4px;padding:8px 14px;cursor:pointer;font-size:14px;';
+ if(Object.keys(delKeysStored()).length){
+  var clr=btn('Clear remembered key',base+'background:#1c1c1c;color:#ddd;margin-right:auto');
+  clr.onclick=function(){delKeyClearAll();ov.remove();if(onClear)onClear();};
+ }
+ var cancel=btn('Cancel',base+'background:#1c1c1c;color:#ddd');
+ var del=btn('Delete',base+'background:#7a1f1f;color:#fff;border-color:#a33');
+ function close(){ov.remove();}
+ cancel.onclick=close;
+ ov.onclick=function(e){if(e.target===ov)close();};
+ ov.onkeydown=function(e){if(e.key==='Escape')close();
+  if(e.key==='Enter'&&keyIn)del.click();};
+ del.onclick=function(){
+  var admin=storedKey?storedAdmin:adminSel.value;
+  var key=storedKey?storedKey:(keyIn?(keyIn.value||'').trim():'');
+  if(!key){err.textContent='Enter the admin DELETE_KEY.';return;}
+  var pageBox=document.getElementById('rememberdelkey');
+  if(pageBox)pageBox.checked=rem.checked;
+  try{if(rem.checked)localStorage.setItem(DELKEY_OPTIN,'1');
+   else localStorage.removeItem(DELKEY_OPTIN);}catch(e){}
+  if(!rem.checked&&storedKey)delKeyForget(admin);
+  if(pageBox)pageBox.checked=rem.checked;
+  close();onConfirm(admin,key);
+ };
+ ov.appendChild(box);document.body.appendChild(ov);
+ if(keyIn)keyIn.focus();else del.focus();
+}
+
+function deleteFight(i){
+ var m=metas[i];if(!m||!m.id)return;
+ var stored=delKeysStored(),admin=null,key=null;
+ for(var j=0;j<DELETE_ADMINS.length;j++){
+  if(stored[DELETE_ADMINS[j]]){admin=DELETE_ADMINS[j];key=stored[admin];break;}
+ }
+ if(!key&&_delKey&&DELETE_ADMINS.indexOf(_delKeyPlayer)>=0){
+  admin=_delKeyPlayer;key=_delKey;
+ }
+ showDeleteModal((m.player||'')+' - '+(m.target||'Fight')+
+  ' ('+when(m)+') — admin delete, goes to Drive trash.',
+  admin,key,function(admin,key){
+ _delKey=key;_delKeyPlayer=admin;
+ delStatus('Deleting...');
+ fetch(API_URL,{method:'POST',mode:'no-cors',
+  headers:{'Content-Type':'text/plain'},
+  body:JSON.stringify({type:'battlecoach_delete',player:admin,
+   key:key,id:m.id})})
+ .then(function(){
+  return new Promise(function(r){setTimeout(r,1500);});
+ }).then(function(){return jsonp({fights:'1'});})
+ .then(function(data){
+  var gone=data&&Array.isArray(data.fights)&&
+   !data.fights.some(function(f){return f.id==m.id;});
+  if(gone){delKeyRemember(admin,key);
+   delStatus('Deleted '+(m.player||'')+' - '+(m.target||'fight')+'.'+
+    (delKeyRememberOn()?' Admin DELETE_KEY remembered on this browser.':''));
+   document.getElementById('fightDelete').innerHTML='';
+   document.getElementById('fightBody').innerHTML=
+    '<div class="panel"><p class="note">Fight deleted.</p></div>';
+   applyData(data.fights,false,data.fights.length+' live beta fight(s) loaded.');
+  }else{delKeyForget(admin);
+   delStatus('Delete failed - wrong admin DELETE_KEY (not your upload key), or receiver not redeployed yet. Key cleared, try again.');
+  }
+ }).catch(function(e){delStatus('Delete failed: '+e.message);});
+ },function(){delStatus(
+  'Remembered admin DELETE_KEY cleared from this browser.');});
+}
+
+/* ---------- load ---------- */
+function applyData(list,sample,statusText){
+ metas=arr(list).filter(function(m){return m&&typeof m=='object';});sampleMode=!!sample;
+ document.getElementById('dataStatus').textContent=statusText;
+ document.getElementById('sampleBtn').textContent=sample?'Back to live data':'View sample data';
+ fillFilters();renderBoard();renderCharacters();
+ document.getElementById('charPage').innerHTML='';}
+function loadLive(){
+ document.getElementById('dataStatus').textContent='Loading uploaded fights…';
+ jsonp({fights:'1'}).then(function(data){
+  if(!data||!Array.isArray(data.fights))throw new Error('no fight list');
+  applyData(data.fights,false,data.fights.length+' live beta fight(s) loaded.');
+ }).catch(function(e){
+  applyData(sampleData(),true,'Receiver unreachable ('+e.message+') — showing SAMPLE DATA.');
+ });}
+document.getElementById('refreshBtn').onclick=loadLive;
+document.getElementById('sampleBtn').onclick=function(){
+ if(sampleMode)loadLive();
+ else applyData(sampleData(),true,'SAMPLE DATA — illustrative only, not real uploads.');};
+loadLive();
+</script>
+</body>
+</html>

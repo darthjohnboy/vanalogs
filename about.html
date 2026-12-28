@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>About / Privacy — BattleCoach FFXI Fight Logs (Closed Beta)</title>
+<meta name="description" content="About BattleCoach, the FFLogs-style fight logs for Final Fantasy XI: privacy, log removal within 7 days, and AI transparency. Closed beta.">
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0a0d12;color:#dde3ea;font-family:'Segoe UI',Arial,sans-serif}
+a{color:#7ec8f7}
+header.top{background:#0d2133;border-bottom:1px solid #1d3a52;padding:14px 20px}
+header.top .wrap{max-width:1280px;margin:auto;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.logo{font-size:26px;font-weight:700;color:#fff}
+.logo span{color:#7ee787}
+.tag{color:#9fb3c8;font-style:italic}
+.beta{background:#5a3b00;color:#ffd479;border:1px solid #a97b12;border-radius:3px;padding:2px 8px;font-size:12px;font-weight:700;letter-spacing:.08em}
+nav.main{margin-left:auto;display:flex;flex-wrap:wrap;gap:4px}
+nav.main a{color:#9fb3c8;padding:9px 14px;font-size:15px;border-bottom:2px solid transparent;text-decoration:none}
+nav.main a:hover{color:#fff}
+nav.main a.on{color:#fff;border-bottom-color:#7ec8f7}
+main{max-width:1280px;margin:auto;padding:20px}
+h1{color:#fff;margin:6px 0 4px;font-size:32px}
+h2{color:#fff;margin:18px 0 4px;font-size:20px}
+h2:first-child{margin-top:0}
+.panel{background:#10151d;border:1px solid #232d3a;border-radius:6px;padding:16px;margin:14px 0}
+.note{color:#93a5b8}
+code{background:#0d1117;border:1px solid #232d3a;border-radius:3px;padding:1px 5px}
+footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-size:13px}
+@media(max-width:720px){h1{font-size:24px}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+<div>
+<div class="logo">Battle<span>Coach</span> <span class="beta">CLOSED BETA</span></div>
+<div class="tag">because right now, Mr might be better than you</div>
+</div>
+<nav class="main">
+<a href="index.html">Rankings</a>
+<a href="charts.html">Charts</a>
+<a href="signup.html">Sign up</a>
+<a href="about.html" class="on">About / Privacy</a>
+</nav>
+</div></header>
+<main>
+<h1>About / Privacy</h1>
+<div class="panel">
+<h2>What this is</h2>
+<p>BattleCoach is a Windower addon for Final Fantasy XI that logs your fights, coaches you live (dispel / silence / stun / hate callouts), and uploads important fights here as FFLogs-style reports: per-second DPS graphs, party damage tables, buff uptime, boss HP% and mechanic timelines, plus Exemplar session summaries.</p>
+<p>Categories: Ambuscade, Dynamis Divergence, Geas Fete, High Tier BF, Limbus, Master Trials, Odyssey, Omen, Sortie, Exemplar.</p>
+<h2>Built with AI, tested in game</h2>
+<p>BattleCoach and this site were built by Bruno, an AI assistant, at Darthjohnboy's direction — he doesn't claim to have coded it. Features are tested live in game before they're called done, and the addon code is public on <a href="https://github.com/darthjohnboy/battlecoach" target="_blank" rel="noopener">GitHub</a> for anyone to audit.</p>
+<h2>Privacy</h2>
+<ul>
+<li><b>Public by design:</b> uploaded fights are public for anyone to view, no account or key needed. A log shows everyone in the party/alliance for that fight — character names, jobs, damage/healing numbers, buffs, deaths and timelines — not just the person who uploaded it. Trusts and pets show up too. If you group with someone who has auto-upload on, assume the fight will be posted.</li>
+<li><b>Don't want to be in a posted log?</b> Ask the uploader not to upload it (<code>//coach upload auto off</code> stops their auto-uploads), or don't group for content you know gets uploaded. Honestly, there is no switch that hides you from someone else's log — the addon records the whole party, and only the uploader controls whether it goes up.</li>
+<li><b>Beta signup:</b> the <a href="signup.html">signup form</a> collects your character name, server, and an optional contact, plus your agreement that uploaded logs are public and show the whole party. That's used only to review your request, issue an upload key to the right character, and contact you about the request if you left a contact. Your contact is never shown publicly. One request/key per character — a duplicate character (one that already has a key or a pending request) is rejected.</li>
+<li><b>Signup retention:</b> your signup details are kept while your request is pending or approved and waiting for you to reveal your key. Pending requests expire after 30 days, and an approved key that hasn't been revealed expires after 14 days; rejected and expired requests are deleted. Want your signup details deleted sooner? Ask John (Darthjohnboy) — handled within 7 days, same as log removal below.</li>
+<li><b>Upload keys</b> are per-character and issued through an approved beta signup — there's no instant key when you submit the form. John reviews each request and can reject it. When you submit, you're shown a one-time retrieval code once — save it. Once approved, come back with your character name and that code to reveal your upload key, also shown once, so save it into your config right away. Upload keys only authorize uploading logs — they cannot delete anything. Deleting requires the separate admin DELETE_KEY, held only by Darthjohnboy and Stoutheart. Keys are checked server-side and never shown publicly.</li>
+<li><b>No accounts or tracking:</b> there are no accounts or passwords, and this site sets no cookies and runs no analytics. The only thing the signup form stores is the request described above.</li>
+<li><b>Removal:</b> want a log that involves you taken down? Ask John (Darthjohnboy) in game, on Discord or on FFXIAH, with the target and roughly when it happened. John and Stoutheart are the delete admins — they can delete any log, from this page or the <a href="charts.html">charts page</a> — and removal requests are handled within 7 days. Upload keys can't delete logs, so ask John rather than looking for a delete button of your own.</li>
+<li><b>Retention:</b> uploaded fights are kept on the receiver (newest 200) until pruned; local copies on your PC auto-prune after 5 days once uploaded.</li>
+</ul>
+<h2>Not affiliated</h2>
+<p class="note">Fan-made tool. Not affiliated with Square Enix. FINAL FANTASY XI is a trademark of Square Enix Holdings Co., Ltd.</p>
+</div>
+</main>
+<footer>BattleCoach closed beta · <a href="index.html">Rankings</a> · <a href="charts.html">Full charts / compare</a> · because right now, Mr might be better than you<br>
+<span class="note">Uploaded logs are public and show the whole party (names, jobs, damage). Want one involving you removed? Ask John (Darthjohnboy) — delete admins John + Stoutheart handle requests within 7 days.</span></footer>
+</body>
+</html>
