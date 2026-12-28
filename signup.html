@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sign up — BattleCoach FFXI Fight Logs (Closed Beta)</title>
-<meta name="description" content="Request a BattleCoach upload key for Final Fantasy XI fight logs. Closed beta: signup is pending until John approves, then your retrieval code reveals your upload key once.">
+<meta name="description" content="Request a BattleCoach upload key for Final Fantasy XI fight logs. Closed beta: signup is pending until Darthjohnboy approves, then your retrieval code reveals your upload key once.">
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0a0d12;color:#dde3ea;font-family:'Segoe UI',Arial,sans-serif}
@@ -69,7 +69,7 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 </div></header>
 <main>
 <h1>Sign up for the closed beta</h1>
-<p class="sub">Request an upload key for your character. Signup puts you in the pending queue — no key is issued until John (Darthjohnboy) approves you. Viewing the logs is public and needs no key; only uploading does.</p>
+<p class="sub">Request an upload key for your character. Signup puts you in the pending queue — no key is issued until Darthjohnboy approves you. Viewing the logs is public and needs no key; only uploading does.</p>
 
 <div class="panel">
 <h2>1. Request an upload key</h2>
@@ -98,7 +98,7 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 </select></label>
 <label>Contact (optional)
 <input id="suContact" type="text" autocomplete="off" maxlength="80" placeholder="Discord / FFXIAH name">
-<span class="hint">Optional, max 80 characters — so John can reach you about your request.</span></label>
+<span class="hint">Optional, max 80 characters — so Darthjohnboy can reach you about your request.</span></label>
 </form>
 <label class="agree"><input type="checkbox" id="suAgree">
 <span>I understand uploaded logs are <b>public</b> and show the <b>whole party/alliance</b> (character names, jobs, damage/healing, buffs, deaths and timelines), not just me — there is no switch that hides anyone from a log. I have read the <a href="about.html">About / Privacy</a> page, including how to ask for a log involving me to be removed (within 7 days).</span></label>
@@ -113,8 +113,8 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 <p><button class="btn" id="copyCodeBtn" type="button">Copy retrieval code</button>
 <span class="note" id="copyCodeMsg"></span></p>
 <ul>
-<li><b>This code is shown once.</b> This page does not store it — if you lose it, you will have to ask John to sort it out manually.</li>
-<li><b>No upload key yet:</b> a key is only issued after John approves your request.</li>
+<li><b>This code is shown once.</b> This page does not store it — if you lose it, you will have to ask Darthjohnboy to sort it out manually.</li>
+<li><b>No upload key yet:</b> a key is only issued after Darthjohnboy approves your request.</li>
 <li>Check back here with your character name + this code (section 2 below) to see your status and, once approved, reveal your upload key. Pending requests expire after 30 days, and an approved key that has not been revealed expires after 14 days — do not sit on the code.</li>
 </ul>
 </div>
@@ -148,7 +148,7 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 </div>
 
 <details class="admin" id="adminSection">
-<summary>Admin (John only)</summary>
+<summary>Admin (Darthjohnboy only)</summary>
 <div class="panel">
 <h2>Pending signups</h2>
 <p class="sub">Approve or reject pending signup requests. Approving does not show the player's key here — they reveal it themselves with their retrieval code. The admin key is kept in memory only, unless you tick Remember on your own computer.</p>
@@ -166,7 +166,7 @@ footer{max-width:1280px;margin:auto;padding:10px 20px 34px;color:#7c8da0;font-si
 </details>
 </main>
 <footer>BattleCoach closed beta · <a href="index.html">Rankings</a> · <a href="charts.html">Full charts / compare</a> · <a href="signup.html">Sign up</a> · because right now, Mr might be better than you<br>
-<span class="note">Uploaded logs are public and show the whole party (names, jobs, damage). Want one involving you removed? Ask John (Darthjohnboy) — delete admins John + Stoutheart handle requests within 7 days. See <a href="about.html">About / Privacy</a>.</span></footer>
+<span class="note">Uploaded logs are public and show the whole party (names, jobs, damage). Want one involving you removed? Ask Darthjohnboy — delete admins Darthjohnboy + Stoutheart handle requests within 7 days. See <a href="about.html">About / Privacy</a>.</span></footer>
 
 <script src="config.js"></script>
 <script>
@@ -199,7 +199,7 @@ function postReceiver(payload){
  if(!receiverReady())
   return Promise.reject(new Error('Receiver not set yet — signup is not live. '+
    'The receiver URL in config.js is still the placeholder, so nothing was sent. '+
-   'Try again once John deploys it, or ask Darthjohnboy in game / Discord / FFXIAH.'));
+   'Try again once Darthjohnboy deploys it, or ask Darthjohnboy in game / Discord / FFXIAH.'));
  return fetch(API_URL,{
   method:'POST',
   headers:{'Content-Type':'text/plain'},
@@ -260,7 +260,7 @@ function submitSignup(){
    return false;
   }
   if(!data.code){
-   setMsg('signupMsg','Signup failed: the receiver accepted the request but returned no retrieval code — ask John before trying again.','err');
+   setMsg('signupMsg','Signup failed: the receiver accepted the request but returned no retrieval code — ask Darthjohnboy before trying again.','err');
    return false;
   }
   _signupCode=String(data.code); /* memory only — never localStorage */
@@ -306,7 +306,7 @@ function checkReveal(){
   }
   if(data.status==='approved'){
    if(!data.key){
-    setMsg('revealMsg','Approved, but the receiver returned no upload key — ask John before trying again.','err');
+    setMsg('revealMsg','Approved, but the receiver returned no upload key — ask Darthjohnboy before trying again.','err');
     return false;
    }
    _revealCharacter=String(data.character||character);
@@ -321,13 +321,13 @@ function checkReveal(){
   }
   el('revealSuccess').style.display='none';
   if(data.status==='pending')
-   setMsg('revealMsg','Still pending — John has not approved this signup yet. No upload key has been issued; check back later with the same character + code.','note');
+   setMsg('revealMsg','Still pending — Darthjohnboy has not approved this signup yet. No upload key has been issued; check back later with the same character + code.','note');
   else if(data.status==='rejected')
    setMsg('revealMsg','This signup was not approved. If you think that is a mistake, ask Darthjohnboy in game / Discord / FFXIAH.','err');
   else if(data.status==='revealed')
-   setMsg('revealMsg','Your upload key was already revealed once and cannot be shown again. If you lost it, ask John about a manual reissue.','err');
+   setMsg('revealMsg','Your upload key was already revealed once and cannot be shown again. If you lost it, ask Darthjohnboy about a manual reissue.','err');
   else
-   setMsg('revealMsg','Unexpected status from the receiver: '+String(data.status||'(none)')+' — ask John if this keeps happening.','err');
+   setMsg('revealMsg','Unexpected status from the receiver: '+String(data.status||'(none)')+' — ask Darthjohnboy if this keeps happening.','err');
   return true;
  },function(err){
   btn.disabled=false;

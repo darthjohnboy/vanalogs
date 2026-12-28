@@ -12,7 +12,7 @@ talks to the BattleCoach Apps Script receiver
 |---|---|
 | `index.html` | Rankings board (Recent last-10, then target + category + difficulty groups, % of best), character pages, fight reports, Join Beta + config-template download |
 | `charts.html` | Full charts / compare: uploaded-fight list (Recent last-10, category tabs, grouping), graph + tabs, manual `fight.json` drop/paste, compare vs best kill |
-| `signup.html` | Beta signup: request form (character, server, optional contact, public-logs agreement), one-time retrieval code, key reveal + config download, and John's admin approve/reject section |
+| `signup.html` | Beta signup: request form (character, server, optional contact, public-logs agreement), one-time retrieval code, key reveal + config download, and Darthjohnboy's admin approve/reject section |
 | `about.html` | About / Privacy: public-by-design logs, signup data + expiry, removal within 7 days, AI-built transparency |
 | `config.js` | **`RECEIVER_URL` is the single constant** the pages load — paste the receiver `/exec` URL there (see step 1) |
 | `README.md` | This file |
@@ -21,7 +21,7 @@ Internal links are only `index.html` / `charts.html` /
 `signup.html` / `about.html`, all relative, so the site works at
 a domain root or under any repo subpath.
 
-## Deploy (John)
+## Deploy (Darthjohnboy)
 
 1. **Set the receiver.** In `config.js`, replace the
    `RECEIVER-NOT-SET` placeholder with the BattleCoach receiver's Apps
@@ -31,7 +31,7 @@ a domain root or under any repo subpath.
    the board shows clearly labelled sample data and charts still
    renders a dropped `fight.json` by hand. Signup approvals also
    need the receiver's `ADMIN_KEY` Script Property set (see
-   `UPLOAD_SETUP.md` in the addon repo) — John only, never in
+   `UPLOAD_SETUP.md` in the addon repo) — Darthjohnboy only, never in
    this repo.
 2. **Create the repo.** On GitHub, create a new **public** repository,
    e.g. `darthjohnboy/battlecoach-logs`.
@@ -82,7 +82,7 @@ Saved as `Windower/addons/battlecoach/data/upload_config.json`, with
 the placeholder replaced by the upload key revealed after an
 approved signup (shown once — save it then). Upload keys
 only authorize uploading — they cannot delete logs. Deleting needs
-the separate admin `DELETE_KEY` (John + Stoutheart only), entered in
+the separate admin `DELETE_KEY` (Darthjohnboy + Stoutheart only), entered in
 the delete modal on the board/charts page, with an opt-in
 "remember on this browser" checkbox.
 
@@ -91,7 +91,7 @@ the delete modal on the board/charts page, with an opt-in
 - No upload keys, no `DELETE_KEY`, no `ADMIN_KEY`, no real
   `upload_config.json` in this repo, ever. Keys live in each
   player's local config and in the receiver's Script Properties.
-  `ADMIN_KEY` (signup approve/reject, John only) is its own fresh
+  `ADMIN_KEY` (signup approve/reject, Darthjohnboy only) is its own fresh
   value in Script Properties — different from every `KEY_<player>`
   upload key and from the `DELETE_KEY`s.
 - The receiver URL in `config.js` is a public endpoint, not a secret;
