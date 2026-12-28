@@ -122,3 +122,21 @@ the delete modal on the board/charts page, with an opt-in
   unrevealed keys after 14 days.
 - About page shows the tagline, privacy note (incl. signup data),
   and 7-day removal SLA.
+
+## Deep links
+
+Both the board (`index.html`) and charts (`charts.html`) accept the
+same hash routes, so links can be shared and bookmarked:
+
+- `#fight=<id>` — open that fight's report
+- `#player=<name>` — character page (board) / player filter
+  (charts); use the name as served, so obscured players link by
+  their `Player-XXXX` alias
+- `#category=<cat>` — rankings tab (`Recent` or a category, e.g.
+  `#category=High%20Tier%20BF`)
+- Combos: `#category=Sortie&player=Name` filters the board/list,
+  `#fight=<id>&player=Name` highlights that player in the report
+
+"Copy link" buttons on the fight view and player rows copy the
+absolute URL. Back/forward works via `hashchange`; an unknown
+fight/player/category shows a message and leaves the page usable.
