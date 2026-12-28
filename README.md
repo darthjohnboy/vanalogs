@@ -14,6 +14,7 @@ talks to the BattleCoach Apps Script receiver
 | `charts.html` | Full charts / compare: uploaded-fight list (Recent last-10, category tabs, grouping), graph + tabs, manual `fight.json` drop/paste, compare vs best kill |
 | `signup.html` | Beta signup: request form (character, server, optional contact, public-logs agreement), one-time retrieval code, key reveal + config download, and Darthjohnboy's hidden admin section (`signup.html#admin`: manage/revoke signups, obscure players) |
 | `about.html` | About / Privacy: public-by-design logs, signup data + expiry, removal within 7 days, AI-built transparency |
+| `fightview.js` | Shared fight-view/render code loaded by `index.html` + `charts.html` (tables, timeline, deep/player links, delete modal) — edit once, both pages pick it up |
 | `config.js` | **`RECEIVER_URL` is the single constant** the pages load — paste the receiver `/exec` URL there (see step 1) |
 | `README.md` | This file |
 
@@ -36,11 +37,11 @@ a domain root or under any repo subpath.
 2. **Create the repo.** On GitHub, create a new **public** repository,
    e.g. `darthjohnboy/battlecoach-logs`.
 3. **Push these files** to the repo root (`index.html`, `charts.html`,
-   `signup.html`, `about.html`, `config.js`, `README.md`):
+   `signup.html`, `about.html`, `config.js`, `fightview.js`, `README.md`):
 
    ```sh
    git init
-   git add index.html charts.html signup.html about.html config.js README.md
+   git add index.html charts.html signup.html about.html config.js fightview.js README.md
    git commit -m "BattleCoach logs site"
    git branch -M main
    git remote add origin https://github.com/darthjohnboy/battlecoach-logs.git
