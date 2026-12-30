@@ -391,16 +391,14 @@ function wsHtml(F){F=obj(F||window.F);
   return '<p class="note">No weapon skills recorded in this fight.</p>';}
  var h='',partySet=partyNameSet(F);
  if(num(e.count))h+='<p>'+playerLink((obj(F.self_job).name)||F.uploader)+' (uploader)'+
-  ': WS x'+int(e.count)+' &middot; avg '+fmtN(e.avg_dmg)+' dmg &middot; <b>'+
-  fmtN(e.dmg_per_1000tp)+' dmg/1000 TP</b> &middot; avg TP '+fmtN(e.avg_tp)+
-  ' &middot; misses '+int(e.misses)+' &middot; held 2000+ TP x'+int(e.held_2000)+'</p>';
- h+='<p class="note">All party weapon skills. TP is only observable for the recording character.</p>';
- h+='<table><thead><tr><th>At</th><th>Who</th><th>WS</th><th>Damage</th><th>SC</th><th>TP</th><th>dmg/1000TP</th><th>Interval</th></tr></thead><tbody>';
+  ': WS x'+int(e.count)+' &middot; avg '+fmtN(e.avg_dmg)+' dmg'+
+  ' &middot; misses '+int(e.misses)+'</p>';
+ h+='<p class="note">All party weapon skills.</p>';
+ h+='<table><thead><tr><th>At</th><th>Who</th><th>WS</th><th style="text-align:center">Damage</th><th style="text-align:center">SC</th><th style="text-align:center">Interval</th></tr></thead><tbody>';
  rows.forEach(function(w){
   h+='<tr><td>'+fmtT(w.at)+'</td><td>'+actorLink(w.who,partySet)+'</td><td>'+esc(w.name)+(w.miss?' MISS':'')+
-  '</td><td class="num">'+fmtN(w.dmg)+'</td><td class="num">'+fmtN(w.sc)+
-  '</td><td class="num">'+(w.tp?fmtN(w.tp):'-')+'</td><td class="num">'+
-  (w.tp?fmtN((w.dmg+w.sc)/(w.tp/1000)):'-')+'</td><td class="num">'+
+  '</td><td style="text-align:center">'+fmtN(w.dmg)+'</td><td style="text-align:center">'+fmtN(w.sc)+
+  '</td><td style="text-align:center">'+
   (w.interval==null?'-':int(w.interval)+'s')+'</td></tr>';});
  return h+'</tbody></table>';}
 
