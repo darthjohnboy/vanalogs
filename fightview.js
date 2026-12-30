@@ -454,7 +454,23 @@ function timelineHtml(F){F=obj(F);
    return '<button'+(TL_BTN_CLASS?' class="'+TL_BTN_CLASS+'"':'')+' data-tl="'+k+'"'+((window._tlFilter||'all')==k?' style="color:#fff;border-color:#7ec8f7"':'')+'>'+k+'</button>';}).join(' ')+'</p>'+
   '<table><thead><tr><th>At</th><th>Kind</th><th>Who</th><th>Detail</th><th>Amount</th></tr></thead><tbody>';
  var seenSc={},shown=0,partySet=partyNameSet(F);
- arr(F.events).filter(function(ev){var tf=window._tlFilter||'all';return tf=='all'||obj(ev).kind==tf;}).forEach(function(ev){ev=obj(ev);
+ // Condense AoE enemy moves: one action packet logs a mechanic
+ // event per friendly hit (Havoc Spiral x6 etc). Merge same
+ // who+move within 2s into one row, amount summed, hits shown.
+ var condensed=[];
+ arr(F.events).forEach(function(raw){var ev=obj(raw);
+  if(ev.kind=='mechanic'){
+   var base=String(ev.detail==null?'':ev.detail).replace(/ on .+$/,'');
+   var last=condensed[condensed.length-1];
+   if(last&&last.kind=='mechanic'&&last.who==ev.who&&
+      last._base==base&&Math.abs(num(ev.at)-num(last.at))<=2){
+    last.amt=num(last.amt)+num(ev.amt);
+    last.hits=(last.hits||1)+(num(ev.hits)>0?num(ev.hits):1);
+    last.detail=base;return;}
+   var copy={};for(var k in ev)copy[k]=ev[k];
+   copy._base=base;condensed.push(copy);return;}
+  condensed.push(ev);});
+ condensed.filter(function(ev){var tf=window._tlFilter||'all';return tf=='all'||obj(ev).kind==tf;}).forEach(function(ev){ev=obj(ev);
   var amt=num(ev.amt),at=num(ev.at);
   if(ev.kind=='skillchain'){
    // pre-v1.10.8 uploads credited the same SC to every
@@ -469,6 +485,7 @@ function timelineHtml(F){F=obj(F);
   var detailHtml=detail.indexOf('closed by ')==0?
    'closed by '+playerLink(detail.slice(10)):esc(detail);
   if(ev.kind=='ws'&&num(ev.tp)>0)detailHtml+=' <span class="note">(TP '+fmtN(num(ev.tp))+')</span>';
+  if(num(ev.hits)>1)detailHtml+=' <span class="note">×'+fmtN(num(ev.hits))+' hits</span>';
   var rowCls=ev.kind=='ws'?' class="tl-ws"':ev.kind=='skillchain'?' class="tl-sc"':'';
   h+='<tr'+rowCls+'><td>'+fmtT(at)+'</td><td>'+esc(ev.kind)+'</td><td>'+actorLink(ev.who,partySet)+'</td><td>'+detailHtml+'</td><td class="num">'+(amt?fmtN(amt):'')+'</td></tr>';});
  if(!shown)h+='<tr><td colspan="5">No timeline events recorded.</td></tr>';
