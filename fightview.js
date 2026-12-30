@@ -170,7 +170,7 @@ function playerLink(name,label,color){
  return '<a class="charlink" href="'+PLAYER_LINK_PREFIX+esc(buildRoute({player:n}))+
   '" data-char="'+esc(n)+'" title="View '+esc(n)+'\'s character page"'+
   (color?' style="color:'+color+'"':'')+'>'+
-  esc(label==null?n:label)+'</a>';}
+  esc(label==null||label==='' ? n : label)+'</a>';}
 
 function partyNameSet(F){var set={};
  arr(obj(F).party).forEach(function(p){p=obj(p);
@@ -389,15 +389,15 @@ function wsHtml(F){F=obj(F||window.F);
     fh+='</tbody></table>';});
    return fh;}
   return '<p class="note">No weapon skills recorded in this fight.</p>';}
- var h='';
- if(num(e.count))h+='<p>'+playerLink((obj(F.self_job).name)||F.uploader,'Uploader')+
+ var h='',partySet=partyNameSet(F);
+ if(num(e.count))h+='<p>'+playerLink((obj(F.self_job).name)||F.uploader)+' (uploader)'+
   ': WS x'+int(e.count)+' &middot; avg '+fmtN(e.avg_dmg)+' dmg &middot; <b>'+
   fmtN(e.dmg_per_1000tp)+' dmg/1000 TP</b> &middot; avg TP '+fmtN(e.avg_tp)+
   ' &middot; misses '+int(e.misses)+' &middot; held 2000+ TP x'+int(e.held_2000)+'</p>';
  h+='<p class="note">All party weapon skills. TP is only observable for the recording character.</p>';
  h+='<table><thead><tr><th>At</th><th>Who</th><th>WS</th><th>Damage</th><th>SC</th><th>TP</th><th>dmg/1000TP</th><th>Interval</th></tr></thead><tbody>';
  rows.forEach(function(w){
-  h+='<tr><td>'+fmtT(w.at)+'</td><td>'+playerLink(w.who,'')+'</td><td>'+esc(w.name)+(w.miss?' MISS':'')+
+  h+='<tr><td>'+fmtT(w.at)+'</td><td>'+actorLink(w.who,partySet)+'</td><td>'+esc(w.name)+(w.miss?' MISS':'')+
   '</td><td class="num">'+fmtN(w.dmg)+'</td><td class="num">'+fmtN(w.sc)+
   '</td><td class="num">'+(w.tp?fmtN(w.tp):'-')+'</td><td class="num">'+
   (w.tp?fmtN((w.dmg+w.sc)/(w.tp/1000)):'-')+'</td><td class="num">'+
