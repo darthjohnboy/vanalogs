@@ -41,6 +41,23 @@ function scCountOf(F){var tot=0;arr(obj(F).party).forEach(function(p){
 
 function durOf(m){return Math.max(0,num(m&&m.duration));}
 
+// Display title for a fight detail. Uploads before addon
+// v1.13.9 could be titled after an add/pet engaged last
+// (Triboulex as Malicious Spire, Ark Angel MR as Ark Angel's
+// Tiger); the boss HP samples mostly name the real boss, so
+// a strict-majority sampled name wins. Possessive pet titles
+// with no majority resolve to the owner. List rows come from
+// receiver meta and keep the stored target until re-upload.
+function displayTarget(F){F=obj(F);
+ var target=String(F.target||'Fight');
+ var counts={},total=0,best='',bestN=0;
+ arr(F.boss_hp).forEach(function(p){var n=String(obj(p).name||'');
+  if(!n)return;counts[n]=(counts[n]||0)+1;total++;
+  if(counts[n]>bestN){bestN=counts[n];best=n;}});
+ if(best&&best!=target&&bestN*2>total)return best;
+ var owner=target.match(/^(.+)'s .+$/);
+ return owner?owner[1]:target;}
+
 function isTrashCat(m){var c=metaCat(m);return c=='Other'||c=='Exemplar';}
 
 function dedupeRows(rows){

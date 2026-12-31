@@ -231,7 +231,7 @@ function draw(){
 })();
 function render(){
  document.getElementById('report').style.display='';
- document.getElementById('title').textContent=String(obj(F).target||'Fight')+(diffOf(F)?' ['+diffOf(F)+']':'');
+ document.getElementById('title').textContent=displayTarget(F)+(diffOf(F)?' ['+diffOf(F)+']':'');
  var cat=KNOWN_CATS.indexOf(obj(F).category)>=0?F.category:'Other';
  var sub=cat+(diffOf(F)?' '+diffOf(F)+' - '+DIFF_LABEL[diffOf(F)]:'')+' · '+(F.zone?String(F.zone)+' · ':'')+(obj(F.self_job).job?jobLabel(F.self_job)+' · ':'');
  if(F.session){var st=obj(F.session);

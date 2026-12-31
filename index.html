@@ -615,6 +615,8 @@ var FIGHT_TABS=[['dealt','Damage Done'],['taken','Damage Taken'],['healed','Heal
  ['timeline','Timeline'],['compare','Compare']];
 function renderFight(F,m){
  normalizeSc(F);curFight=F;curMeta=m||null;curTab='dealt';shownLines={};cmpFight=null;window._tlFilter='all';
+ var _ft=document.getElementById('fightTitle');
+ if(_ft)_ft.textContent=displayTarget(F)+(diffOf(m||F)?' ['+diffOf(m||F)+']':'');
  var _tot=scTotalOf(F);arr(obj(F).party).forEach(function(p){_tot+=num(obj(p).dealt);});
  var _sub=document.getElementById('fightSub');
  if(_sub)_sub.innerHTML+=' · normalized total '+fmtN(_tot/Math.max(1,num(obj(F).duration)||1))+' DPS';
