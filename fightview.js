@@ -260,11 +260,11 @@ function metricRows(F,metric){
  F=obj(F);
  var dur=Math.min(86400,Math.max(1,num(F.duration)||1)),total=0;
  var rs=arr(F.party).map(function(p){p=obj(p);
-  var amt=num(p[metric]);total+=amt;
+  var amt=num(p[metric])+(metric=='dealt'?num(p.dot_est):0);total+=amt;
   var j=obj(obj(F.jobs)[p.name]);
   return{name:p.name==null?'':String(p.name),job:p.job||j.job||'',sub_job:p.sub_job||j.sub_job||'',
    job_level:num(p.job_level)||num(j.job_level),sub_job_level:num(p.sub_job_level)||num(j.sub_job_level),
-   amount:amt,sc:num(p.sc_damage),scCount:int(p.sc_count),deaths:int(p.deaths),active_secs:num(p.active_secs),
+   amount:amt,dotEst:num(p.dot_est),sc:num(p.sc_damage),scCount:int(p.sc_count),deaths:int(p.deaths),active_secs:num(p.active_secs),
    active:Math.max(0,Math.min(100,num(p.active_secs)*100/dur)),
    buckets:arr(p[metric+'_b']).slice(0,86400).map(function(v){return num(v);})};})
   .filter(function(r){return r.amount>0||metric=='dealt';});
@@ -283,7 +283,7 @@ function tableHtml(F,metric,unit){
  var h='<table><thead><tr><th>Share %</th><th>Name</th><th class="amt">Amount</th>'+(showSc?'<th>SC closed</th>':'')+'<th>Active</th><th>'+esc(unit)+'</th><th>Deaths</th></tr></thead><tbody>';
  d.rows.forEach(function(r){
   var bar=max>0?Math.max(0,Math.min(100,r.amount*100/max)):0;
-  h+='<tr'+(typeof routePlayer!='undefined'&&routePlayer&&r.name==routePlayer?' class="hl"':'')+'><td class="parse" style="color:'+parseColor(r.pct)+'">'+Math.round(num(r.pct))+'</td><td style="color:'+r.color+'">'+playerLink(r.name,null,r.color)+(r.job?' <span class="note">'+esc(jobLabel(r))+'</span>':'')+
+  h+='<tr'+(typeof routePlayer!='undefined'&&routePlayer&&r.name==routePlayer?' class="hl"':'')+'><td class="parse" style="color:'+parseColor(r.pct)+'">'+Math.round(num(r.pct))+'</td><td style="color:'+r.color+'">'+playerLink(r.name,null,r.color)+(r.job?' <span class="note">'+esc(jobLabel(r))+'</span>':'')+(r.dotEst>0?' <span class="note">incl. '+fmtAmt(r.dotEst)+' est. DoT</span>':'')+
   '</td><td class="amt"><span class="pct">'+num(r.pct).toFixed(2)+'%</span><span class="barwrap"><span class="bar" style="width:'+
   bar+'%;background:'+r.color+'"></span></span>'+fmtAmt(r.amount)+
   '</td>'+(showSc?'<td class="num">'+(r.sc?fmtN(r.sc)+(r.scCount?' x'+int(r.scCount):''):'—')+'</td>':'')+
@@ -299,7 +299,7 @@ function tableHtml(F,metric,unit){
    '</td><td class="num">—</td></tr>';}
  h+='<tr class="total"><td class="parse" style="color:#e8d44d">100</td><td>Total</td><td class="amt"><span class="pct">100%</span>'+fmtAmt(d.total)+
   '</td>'+(showSc?'<td class="num">'+fmtN(d.sc)+(d.scCount?' x'+int(d.scCount):'')+'</td>':'')+'<td class="num">'+int(d.dur)+'s</td><td class="dps">'+fmtN(d.total/d.dur)+'</td><td></td></tr></tbody></table>';
- return h+(showSc?'<p class="note">Personal DPS excludes skillchains. Skillchain damage is its own row above; SC closed shows how much each player closed (amount x count), but that damage is not credited to them. Personal + Skillchain = Total, so the table reconciles - unlike parsers that credit skillchain damage to the closer.</p>':'');}
+ return h+(showSc?'<p class="note">Personal DPS excludes skillchains; includes estimated DoT ticks (Helix/Dia/Bio/Poison/elemental) where shown. Skillchain damage is its own row above; SC closed shows how much each player closed (amount x count), but that damage is not credited to them. Personal + Skillchain = Total, so the table reconciles - unlike parsers that credit skillchain damage to the closer.</p>':'');}
 
 function deathsHtml(F){F=obj(F);
  var h='<table><thead><tr><th>Time</th><th>Name</th><th>Cause</th><th>Death recap (last 15s)</th></tr></thead><tbody>';
