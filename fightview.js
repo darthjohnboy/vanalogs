@@ -125,6 +125,15 @@ function metaJobs(m){m=obj(m);var out=[];if(m.job)out.push(String(m.job));
   if(p.job&&out.indexOf(String(p.job))<0)out.push(String(p.job));});
  return out;}
 
+/* Jobs this character actually fought on in this fight: their own
+   party_jobs entry only, falling back to the uploader job meta. */
+function charJobs(m,name){m=obj(m);var out=[];
+ arr(m.party_jobs).forEach(function(p){p=obj(p);
+  if(p.name===name&&p.job&&out.indexOf(String(p.job))<0)
+   out.push(String(p.job));});
+ if(!out.length&&m.player===name&&m.job)out.push(String(m.job));
+ return out;}
+
 function diffOf(x){var d=x&&x.difficulty;return DIFF_LABEL[d]?d:'';}
 
 function diffBadge(x){var d=diffOf(x);return d?' <span class="dps" title="Difficulty: '+DIFF_LABEL[d]+'">['+d+']</span>':'';}

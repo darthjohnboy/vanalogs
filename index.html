@@ -476,7 +476,7 @@ function renderCharacters(){
  metas.forEach(function(m){if(!m.player)return;
   var c=by[m.player]=by[m.player]||{name:m.player,fights:0,best:0,jobs:{},cats:{},server:serverOf(m)};
   c.fights++;if(!isTrashCat(m))c.best=Math.max(c.best,dpsOf(m));
-  metaJobs(m).forEach(function(j){c.jobs[j]=1;});c.cats[metaCat(m)]=1;});
+  charJobs(m,m.player).forEach(function(j){c.jobs[j]=1;});c.cats[metaCat(m)]=1;});
  var list=Object.keys(by).map(function(k){return by[k];})
   .sort(function(a,b){return b.best-a.best;});
  document.getElementById('charList').innerHTML=list.length?
@@ -493,8 +493,8 @@ function renderCharPage(name,jobFilter){
    'No uploaded fights for this player yet (name as served; obscured '+
    'players use their Player-XXXX alias). They may only appear in '+
    'other players\' logs so far.</p></div>';return;}
- var jobs={};mine.forEach(function(r){metaJobs(r.m).forEach(function(j){jobs[j]=1;});});
- var shown=mine.filter(function(r){return !jobFilter||metaJobs(r.m).indexOf(jobFilter)>=0;})
+ var jobs={};mine.forEach(function(r){charJobs(r.m,name).forEach(function(j){jobs[j]=1;});});
+ var shown=mine.filter(function(r){return !jobFilter||charJobs(r.m,name).indexOf(jobFilter)>=0;})
   .sort(function(a,b){return String(b.m.uploaded_at||'').localeCompare(String(a.m.uploaded_at||''));});
  var bestByCat={};
  mine.forEach(function(r){var c=metaCat(r.m);
