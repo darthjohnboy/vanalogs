@@ -24,10 +24,21 @@ function arr(v){return Array.isArray(v)?v:[];}
 
 function obj(v){return (v&&typeof v=='object'&&!Array.isArray(v))?v:{};}
 
-// Rankings / % of best use personal DPS (skillchains excluded).
-// Older metas without personal_dps fall back to total_dps, which
-// may include skillchains until receiver redeploy/backfill.
-function dpsOf(m){return Math.max(0,num(m&&(m.personal_dps!=null?m.personal_dps:m.total_dps)));}
+// Group DPS = total party damage / duration, skillchains
+// excluded. Receiver meta personal_dps is exactly that party
+// sum (dealt excl. SC / duration) despite the name; newer
+// metas may carry it as group_dps. Older metas without either
+// fall back to total_dps, which may include skillchains.
+function groupDpsOf(m){return Math.max(0,num(m&&(m.group_dps!=null?m.group_dps:
+ m.personal_dps!=null?m.personal_dps:m.total_dps)));}
+// True personal (uploader-only) DPS, skillchains excluded.
+// Only present once the receiver writes uploader_dps into
+// meta; older logs return null (shown as —, ranked last).
+function personalDpsOf(m){return m&&m.uploader_dps!=null?
+ Math.max(0,num(m.uploader_dps)):null;}
+// Legacy alias: character pages / fight compare still read
+// dpsOf (the party-sum value) as before.
+function dpsOf(m){return groupDpsOf(m);}
 
 // Party skillchain total: sum of per-player SC closed, else the
 // top-level sc_damage party total (new fight JSON).
@@ -72,7 +83,7 @@ function dedupeRows(rows){
   var k=started+'|'+target,prev=byKey[k];
   if(!prev){byKey[k]=r;kept.push(r);return;}
   hidden++;
-  function score(x){var d=durOf(x.m);return d>0?dpsOf(x.m)*d:dpsOf(x.m);}
+  function score(x){var d=durOf(x.m);return d>0?groupDpsOf(x.m)*d:groupDpsOf(x.m);}
   var better=score(r)>score(prev)||
    (score(r)==score(prev)&&String(obj(r.m).uploaded_at||'')>String(obj(prev.m).uploaded_at||''));
   if(better){kept[kept.indexOf(prev)]=r;byKey[k]=r;}
@@ -92,13 +103,15 @@ function dedupeById(rows){
 function groupKeyOf(m){return normTarget(m&&m.target)+'|'+metaCat(m)+'|'+diffOf(m);}
 
 function bestMapOf(rows){
- // Best personal DPS / fastest kill per target+category+difficulty,
+ // Best group DPS / personal DPS / fastest kill per
+ // target+category+difficulty,
  // from deduped non-Other/Exemplar rows only.
  var map={};
  rows.forEach(function(r){if(isTrashCat(r.m))return;
   var k=groupKeyOf(r.m);
-  var b=map[k]=map[k]||{dps:0,kill:0};
-  b.dps=Math.max(b.dps,dpsOf(r.m));
+  var b=map[k]=map[k]||{gdps:0,pdps:0,kill:0};
+  b.gdps=Math.max(b.gdps,groupDpsOf(r.m));
+  b.pdps=Math.max(b.pdps,personalDpsOf(r.m)||0);
   var d=durOf(r.m);if(d>0&&(!b.kill||d<b.kill))b.kill=d;});
  return map;}
 
@@ -106,7 +119,9 @@ function pctOfBest(m,metric,best){
  if(isTrashCat(m))return null;
  var b=best[groupKeyOf(m)];if(!b)return null;
  if(metric=='kill'){var d=durOf(m);return (b.kill&&d)?Math.min(100,Math.round(b.kill*100/d)):null;}
- return b.dps?Math.min(100,Math.round(dpsOf(m)*100/b.dps)):null;}
+ if(metric=='dps'){var p=personalDpsOf(m);
+  return (b.pdps&&p!=null)?Math.min(100,Math.round(p*100/b.pdps)):null;}
+ return b.gdps?Math.min(100,Math.round(groupDpsOf(m)*100/b.gdps)):null;}
 
 function fmtT(s){s=Math.max(0,int(s));var m=Math.floor(s/60);return m+':'+('0'+(s%60)).slice(-2);}
 
